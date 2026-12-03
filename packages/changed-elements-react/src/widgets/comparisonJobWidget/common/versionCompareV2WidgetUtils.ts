@@ -47,30 +47,47 @@ export const runManagerStartComparisonV2 = async (args: ManagerStartComparisonV2
   }
 
   try {
+    // Resolve the target changeset once and reuse it for whichever comparison path runs
     const targetVersion = await updateTargetVersion(args.iModelConnection, args.targetVersion, args.iModelsClient);
     if (VersionCompare.changesProvider) {
       await manager.startDirectComparison(args.iModelConnection, args.currentVersion, targetVersion);
       return true;
     }
 
-    const changedElements = await args.comparisonJobClient.getComparisonJobResult(args.comparisonJob);
-    if (changedElements.changedElements.propertiesOmitted) {
-      Logger.logWarning("VersionCompare", "Comparison result too large; property and checksum data was dropped.");
-      IModelApp.notifications.outputMessage(
-        new NotifyMessageDetails(
-          OutputMessagePriority.Warning,
-          IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.warning_largeResult"),
-          IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.warning_largeResultDetails"),
-        ),
-      );
-    }
+    // Download the comparison result while the manager opens the target iModel
+    let jobResultFailed = false;
+    const changedElements = args.comparisonJobClient.getComparisonJobResult(args.comparisonJob).then(
+      (result) => {
+        if (result.changedElements.propertiesOmitted) {
+          Logger.logWarning("VersionCompare", "Comparison result too large; property and checksum data was dropped.");
+          IModelApp.notifications.outputMessage(
+            new NotifyMessageDetails(
+              OutputMessagePriority.Warning,
+              IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.warning_largeResult"),
+              IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.warning_largeResultDetails"),
+            ),
+          );
+        }
+        return [result.changedElements];
+      },
+      (error: unknown) => {
+        jobResultFailed = true;
+        throw error;
+      },
+    );
 
-    await manager.startComparisonV2(
+    const started = await manager.startComparisonV2(
       args.iModelConnection,
       args.currentVersion,
-      await updateTargetVersion(args.iModelConnection, args.targetVersion, args.iModelsClient),
-      [changedElements.changedElements],
+      targetVersion,
+      changedElements,
     );
+    // The manager already notified the user of the failure; report it to the caller like before
+    if (!started && jobResultFailed) {
+      Logger.logError("VersionCompare", "Error starting comparison: could not retrieve the comparison result");
+      return false;
+    }
+
     return true;
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown Error";
@@ -93,10 +110,16 @@ const updateTargetVersion = async (iModelConnection: IModelConnection, targetVer
   const iModelId = iModelConnection?.iModelId as string;
   const updatedTargetVersion = { ...targetVersion };
   updatedTargetVersion.changesetIndex = targetVersion.changesetIndex - 1;
-  const changeSets = await iModelsClient.getChangesets({ iModelId }).then((changesets) => changesets.slice().reverse());
-  const actualChangeSet = changeSets.find((changeset) => updatedTargetVersion.changesetIndex === changeset.index);
-  if (actualChangeSet) {
-    updatedTargetVersion.changesetId = actualChangeSet.id;
+  // Index 0 is the baseline, which has no changeset to look up. Otherwise fetch only the changeset we need, the iModels
+  // API accepts a changeset index in place of its id
+  if (updatedTargetVersion.changesetIndex > 0) {
+    const actualChangeSet = await iModelsClient.getChangeset({
+      iModelId,
+      changesetId: updatedTargetVersion.changesetIndex.toString(),
+    });
+    if (actualChangeSet) {
+      updatedTargetVersion.changesetId = actualChangeSet.id;
+    }
   }
   return updatedTargetVersion;
 };

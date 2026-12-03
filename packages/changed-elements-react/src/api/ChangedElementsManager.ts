@@ -733,16 +733,17 @@ export class ChangedElementsManager {
     iModel: IModelConnection,
     modelClasses: string[],
   ): Promise<Set<string>> {
-    const modelIds: string[] = [];
-    for (const modelClass of modelClasses) {
+    const modelIdsPerClass = await Promise.all(modelClasses.map(async (modelClass) => {
+      const modelIds: string[] = [];
       const ecsql = "SELECT ECInstanceId as modelId FROM " + modelClass;
       for await (const row of iModel.createQueryReader(ecsql, undefined, {
         rowFormat: QueryRowFormat.UseJsPropertyNames,
       })) {
         modelIds.push(row.modelId);
       }
-    }
-    return new Set(modelIds);
+      return modelIds;
+    }));
+    return new Set(modelIdsPerClass.flat());
   }
 
   /**
@@ -756,14 +757,10 @@ export class ChangedElementsManager {
     targetIModel: IModelConnection,
     modelClasses: string[],
   ): Promise<void> {
-    const currentModels = await this._getModelsOfClasses(
-      currentIModel,
-      modelClasses,
-    );
-    const targetModels = await this._getModelsOfClasses(
-      targetIModel,
-      modelClasses,
-    );
+    const [currentModels, targetModels] = await Promise.all([
+      this._getModelsOfClasses(currentIModel, modelClasses),
+      this._getModelsOfClasses(targetIModel, modelClasses),
+    ]);
 
     const toRemove: string[] = [];
     for (const pair of this._changedElements) {
@@ -851,18 +848,14 @@ export class ChangedElementsManager {
       }
     }
 
-    if (currentIModel && currentElementsWithoutModels.length !== 0) {
-      await this._queryAndUpdateModelsBulk(
-        currentIModel,
-        currentElementsWithoutModels,
-      );
-    }
-    if (targetIModel && targetElementsWithoutModels.length !== 0) {
-      await this._queryAndUpdateModelsBulk(
-        targetIModel,
-        targetElementsWithoutModels,
-      );
-    }
+    await Promise.all([
+      currentIModel && currentElementsWithoutModels.length !== 0
+        ? this._queryAndUpdateModelsBulk(currentIModel, currentElementsWithoutModels)
+        : undefined,
+      targetIModel && targetElementsWithoutModels.length !== 0
+        ? this._queryAndUpdateModelsBulk(targetIModel, targetElementsWithoutModels)
+        : undefined,
+    ]);
   };
 
   /**
@@ -1198,26 +1191,24 @@ export class ChangedElementsManager {
 
     this.modelToParentModelMap = new Map<string, string>();
     const chunkSize = 200;
-    const currentModelIds = [...currentModelIdSet];
-    const targetModelIds = [...targetModelIdSet];
 
     // Find parent models in chunks so that we may not generate huge queries
-    for (let i = 0; i < currentModelIds.length; i += chunkSize) {
-      const currentParentModels = await this._findModelParentModels(
-        currentIModel,
-        currentModelIds.slice(i, i + chunkSize),
-      );
-      for (const pair of currentParentModels) {
-        this.modelToParentModelMap.set(pair[0], pair[1]);
+    const findParentModelsInChunks = async (iModel: IModelConnection, modelIds: string[]) => {
+      const results: Array<Map<string, string>> = [];
+      for (let i = 0; i < modelIds.length; i += chunkSize) {
+        results.push(await this._findModelParentModels(iModel, modelIds.slice(i, i + chunkSize)));
       }
-    }
+      return results;
+    };
 
-    for (let i = 0; i < targetModelIds.length; i += chunkSize) {
-      const targetParentModels = await this._findModelParentModels(
-        targetIModel,
-        targetModelIds.slice(i, i + chunkSize),
-      );
-      for (const pair of targetParentModels) {
+    const [currentResults, targetResults] = await Promise.all([
+      findParentModelsInChunks(currentIModel, [...currentModelIdSet]),
+      findParentModelsInChunks(targetIModel, [...targetModelIdSet]),
+    ]);
+
+    // Apply current results first so target results take precedence, as when queried sequentially
+    for (const parentModels of [...currentResults, ...targetResults]) {
+      for (const pair of parentModels) {
         this.modelToParentModelMap.set(pair[0], pair[1]);
       }
     }

@@ -478,19 +478,20 @@ export class ChangesTreeDataProvider implements ITreeDataProvider {
       return entry.opcode !== DbOpcode.Delete;
     };
 
-    const currentNodes = await this._getChangedModelOrSubjectNodes(
-      currentIModel,
-      notDeleted,
-      false,
-      updateFunc,
-    );
-
-    const targetNodes = await this._getChangedModelOrSubjectNodes(
-      targetIModel,
-      onlyDeleted,
-      true,
-      updateFunc,
-    );
+    const [currentNodes, targetNodes] = await Promise.all([
+      this._getChangedModelOrSubjectNodes(
+        currentIModel,
+        notDeleted,
+        false,
+        updateFunc,
+      ),
+      this._getChangedModelOrSubjectNodes(
+        targetIModel,
+        onlyDeleted,
+        true,
+        updateFunc,
+      ),
+    ]);
 
     const currentModelIds = new Set(currentNodes.map((node: TreeNodeItem) => node.id));
     const uniqueNodes = targetNodes.filter((entry: TreeNodeItem) => !currentModelIds.has(entry.id));

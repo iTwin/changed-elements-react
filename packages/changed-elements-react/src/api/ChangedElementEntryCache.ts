@@ -621,15 +621,12 @@ export class ChangedElementEntryCache {
 
     // Find top parents
     this._progressCoordinator?.updateProgress(VersionCompareProgressStage.FindParents);
-    const currentTopParents = !this._manager.skipParentChildRelationships ? await this._findTopParents(
-      this._currentIModel,
-      currentEntryIds,
-    ) : currentEntryIds;
-
-    const targetTopParents = !this._manager.skipParentChildRelationships ? await this._findTopParents(
-      this._targetIModel,
-      targetEntryIds,
-    ): targetEntryIds;
+    const [currentTopParents, targetTopParents] = this._manager.skipParentChildRelationships
+      ? [currentEntryIds, targetEntryIds]
+      : await Promise.all([
+        this._findTopParents(this._currentIModel, currentEntryIds),
+        this._findTopParents(this._targetIModel, targetEntryIds),
+      ]);
 
     // Find which parents require querying and which ones are available in entries
     const unchangedCurrentTopParents = [];
@@ -673,22 +670,24 @@ export class ChangedElementEntryCache {
       );
     }
 
-    const currentParentEntries = await queryEntryDataBulk(
-      this._currentIModel,
-      VersionCompare.manager?.wantFastParentLoad
-        ? unchangedCurrentTopParents
-        : currentTopParents,
-      this._queryEntryChunkSize,
-      OnObtainDataProgress,
-    );
-    const targetParentEntries = await queryEntryDataBulk(
-      this._targetIModel,
-      VersionCompare.manager?.wantFastParentLoad
-        ? unchangedTargetTopParents
-        : targetTopParents,
-      this._queryEntryChunkSize,
-      OnObtainDataProgress,
-    );
+    const [currentParentEntries, targetParentEntries] = await Promise.all([
+      queryEntryDataBulk(
+        this._currentIModel,
+        VersionCompare.manager?.wantFastParentLoad
+          ? unchangedCurrentTopParents
+          : currentTopParents,
+        this._queryEntryChunkSize,
+        OnObtainDataProgress,
+      ),
+      queryEntryDataBulk(
+        this._targetIModel,
+        VersionCompare.manager?.wantFastParentLoad
+          ? unchangedTargetTopParents
+          : targetTopParents,
+        this._queryEntryChunkSize,
+        OnObtainDataProgress,
+      ),
+    ]);
 
     // Put all data into arrays
     const currentQueryData: ChangedElementQueryData[] = [];

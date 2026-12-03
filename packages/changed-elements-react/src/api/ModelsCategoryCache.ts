@@ -67,8 +67,10 @@ const getCategorySets = async (
   currentConnection: IModelConnection,
   targetConnection: IModelConnection,
 ): Promise<ComparisonCategorySets> => {
-  const currentCategories = await getElementCategories(currentConnection);
-  const targetCategories = await getElementCategories(targetConnection);
+  const [currentCategories, targetCategories] = await Promise.all([
+    getElementCategories(currentConnection),
+    getElementCategories(targetConnection),
+  ]);
   const deletedCategories = new Set<string>();
   // Find categories that got deleted
   for (const cat of targetCategories) {
@@ -146,27 +148,20 @@ export class ModelsCategoryCache {
           updatedElementIds.push(changedElement.id);
         }
       }
-      // Get model ids for deleted elements
-      const deletedElementsModels = await getElementModelsByIds(
-        targetIModel,
-        deletedElementIds,
-      );
+      // Get model ids for deleted and updated elements, and the categories that no longer exist in the iModel so that
+      // elements that used to exist in those categories are displayed
+      const [deletedElementsModels, categoryInfo, updatedElementsModels] = await Promise.all([
+        getElementModelsByIds(targetIModel, deletedElementIds),
+        getCategorySets(currentIModel, targetIModel),
+        getElementModelsByIds(targetIModel, updatedElementIds),
+      ]);
       // Add all the model Ids we already had on change info
       for (const modelId of deletedElementModelIds) {
         deletedElementsModels.add(modelId);
       }
 
-      // Ensure categories that no longer exist in the iModel are added to the viewport
-      // So that elements that used to exist in those categories are displayed
-      const categoryInfo = await getCategorySets(currentIModel, targetIModel);
-      // Get model ids for updated models
-      const updatedElementsModels = await getElementModelsByIds(
-        targetIModel,
-        updatedElementIds,
-      );
       // Load the models so that visualization can occur
-      await targetIModel.models.load(deletedElementsModels);
-      await targetIModel.models.load(updatedElementsModels);
+      await targetIModel.models.load(new Set([...deletedElementsModels, ...updatedElementsModels]));
 
       // Set currently cached data changeset ids
       ModelsCategoryCache._currentChangeSetId =

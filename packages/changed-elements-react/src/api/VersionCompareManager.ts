@@ -270,6 +270,36 @@ export class VersionCompareManager {
   }
 
   /**
+   * Opens the target iModel while `work` runs, so slow (cold) target opens overlap with work that does not need the
+   * target connection. If the target opens but `work` fails, the target is closed so it does not leak.
+   */
+  private async _openTargetIModelAlongside<T>(
+    iTwinId: string,
+    iModelId: string,
+    changesetId: string,
+    work: () => Promise<T>,
+  ): Promise<[IModelConnection, T]> {
+    const [target, result] = await Promise.allSettled([
+      CheckpointConnection.openRemote(iTwinId, iModelId, IModelVersion.asOfChangeSet(changesetId)),
+      Promise.resolve().then(work),
+    ]);
+    if (target.status === "fulfilled" && result.status === "fulfilled") {
+      return [target.value, result.value];
+    }
+
+    if (target.status === "fulfilled") {
+      try {
+        await target.value.close();
+      } catch (ex) {
+        Logger.logError(LOGGER_CATEGORY, "Failed to close target iModel after startup failure", () => ({ ex }));
+      }
+    }
+
+    // Report a target open failure first, as that was the first step of startup before work was overlapped
+    throw target.status === "rejected" ? target.reason : (result as PromiseRejectedResult).reason;
+  }
+
+  /**
    * Request changed elements between two versions given from the Changed Elements Service.
    * @param currentIModel Current IModelConnection
    * @param current Current Version
@@ -337,27 +367,25 @@ export class VersionCompareManager {
         IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_openingTarget"),
       );
 
-      // Open the target version IModel
-      const changesetId = targetVersion.changesetId;
-      this._targetIModel = await CheckpointConnection.openRemote(
-        this._currentIModel.iTwinId,
-        this._currentIModel.iModelId,
-        IModelVersion.asOfChangeSet(changesetId),
+      // Open the target version iModel while the changed elements are retrieved
+      const iTwinId = this._currentIModel.iTwinId;
+      const iModelId = this._currentIModel.iModelId;
+      const [targetIModel, changedElements] = await this._openTargetIModelAlongside(
+        iTwinId,
+        iModelId,
+        targetVersion.changesetId,
+        async () => {
+          this.loadingProgressEvent.raiseEvent(
+            IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_getChangedElements"),
+          );
+          return this.getChangedElements(currentIModel, currentVersion, targetVersion, changesetChunks);
+        },
       );
+      this._targetIModel = targetIModel;
 
       // Keep metadata around for UI uses and other queries
       this.currentVersion = currentVersion;
       this.targetVersion = targetVersion;
-
-      this.loadingProgressEvent.raiseEvent(
-        IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_getChangedElements"),
-      );
-      const changedElements = await this.getChangedElements(
-        this._currentIModel,
-        currentVersion,
-        targetVersion,
-        changesetChunks,
-      );
 
       this.loadingProgressEvent.raiseEvent(
         IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_initializingComparison"),
@@ -468,26 +496,27 @@ export class VersionCompareManager {
         throw new Error("Cannot compare with an iModel lacking iModelId or iTwinId (aka projectId)");
       }
 
+      if (!targetVersion.changesetId) {
+        throw new Error("Cannot compare to a version if it doesn't contain a changeset Id");
+      }
+
       this.loadingProgressEvent.raiseEvent(
         IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_openingTarget"),
       );
 
-      // Open the target version IModel
-      const changesetId = targetVersion.changesetId;
-      this._targetIModel = await CheckpointConnection.openRemote(
+      // Open the target version iModel while the changeset processor computes the changes
+      const [targetIModel, processorResults] = await this._openTargetIModelAlongside(
         this._currentIModel.iTwinId,
         this._currentIModel.iModelId,
-        IModelVersion.asOfChangeSet(changesetId!),
+        targetVersion.changesetId,
+        async () => changesetProcessor(
+          { id: targetVersion.changesetId ?? "", index: targetVersion.changesetIndex ?? 0 },
+          {
+            id: currentVersion.changesetId ?? "", index: currentVersion.changesetIndex ?? 0,
+          }, currentIModel),
       );
-      const processorResults = await changesetProcessor(
-        { id: targetVersion.changesetId ?? "", index: targetVersion.changesetIndex ?? 0 },
-        {
-          id: currentVersion.changesetId ?? "", index: currentVersion.changesetIndex ?? 0,
-        }, currentIModel);
+      this._targetIModel = targetIModel;
       const changedElements = [transformToAPIChangedElements(processorResults.changedInstances)];
-      if (!targetVersion.changesetId) {
-        throw new Error("Cannot compare to a version if it doesn't contain a changeset Id");
-      }
 
       // Initialize ChangedECInstance cache for correlating entries
       this.changedECInstanceCache.initialize(processorResults.changedInstances);
@@ -589,14 +618,20 @@ export class VersionCompareManager {
    * @param currentIModel Current IModelConnection to be used to compare against
    * @param currentVersion Current Version of the iModel
    * @param targetVersion Target Version of the iModel, an IModelConnection is opened to it
-   * @param changedElements Array of elements that have changed and need to be visualized
+   * @param changedElementsOrPromise Array of elements that have changed and need to be visualized. May be a pending
+   *                                 promise, in which case the target iModel is opened while it is still loading
    */
   public async startComparisonV2(
     currentIModel: IModelConnection,
     currentVersion: NamedVersion,
     targetVersion: NamedVersion,
-    changedElements: ChangedElementsResult[],
+    changedElementsOrPromise: ChangedElementsResult[] | Promise<ChangedElementsResult[]>,
   ): Promise<boolean> {
+    // Mark a pending result as handled so an early startup failure does not surface an unhandled rejection
+    if (changedElementsOrPromise instanceof Promise) {
+      void changedElementsOrPromise.catch(() => undefined);
+    }
+
     this._currentIModel = currentIModel;
     let success = true;
     try {
@@ -619,13 +654,14 @@ export class VersionCompareManager {
       this.currentVersion = currentVersion;
       this.targetVersion = targetVersion;
 
-      // Open the target version IModel
-      const changesetId = targetVersion.changesetId;
-      this._targetIModel = await CheckpointConnection.openRemote(
+      // Open the target version iModel while any pending changed elements finish loading
+      const [targetIModel, changedElements] = await this._openTargetIModelAlongside(
         this._currentIModel.iTwinId,
         this._currentIModel.iModelId,
-        IModelVersion.asOfChangeSet(changesetId),
+        targetVersion.changesetId,
+        async () => changedElementsOrPromise,
       );
+      this._targetIModel = targetIModel;
 
       this.progressCoordinator.updateProgress(VersionCompareProgressStage.OpenTargetImodel, 100);
       this.progressCoordinator.updateProgress(VersionCompareProgressStage.InitComparison);
