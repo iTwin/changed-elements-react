@@ -42,6 +42,7 @@
       "protobufjs"
     ],
     "overrides": {
+      "@itwin/core-geometry": "5.12.4",
       "uuid@<11.1.1": ">=11.1.1",
       "i18next-http-backend@<4.0.4": ">=4.0.4",
       "glob@>=9.0.0 <=14.0.1": ">=14.0.2",
