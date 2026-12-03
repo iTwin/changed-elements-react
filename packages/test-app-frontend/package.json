@@ -24,6 +24,7 @@
     "@itwin/core-bentley": "^5.12.4",
     "@itwin/core-common": "^5.12.4",
     "@itwin/core-frontend": "^5.12.4",
+    "@itwin/core-geometry": "^5.12.4",
     "@itwin/core-i18n": "^5.12.4",
     "@itwin/core-orbitgt": "^5.12.4",
     "@itwin/core-react": "^5.33.2",

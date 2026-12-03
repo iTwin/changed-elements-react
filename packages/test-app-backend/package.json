@@ -18,6 +18,7 @@
     "@itwin/core-backend": "^5.12.4",
     "@itwin/core-bentley": "^5.12.4",
     "@itwin/core-common": "^5.12.4",
+    "@itwin/core-geometry": "^5.12.4",
     "@itwin/core-quantity": "^5.12.4",
     "@itwin/ecschema-rpcinterface-common": "^5.12.4",
     "@itwin/ecschema-rpcinterface-impl": "^5.12.4",
