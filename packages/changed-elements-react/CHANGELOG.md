@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.1
+
+### Patch Changes
+
+#### [2.1.1](https://github.com/iTwin/changed-elements-react/tree/v2.1.1/packages/changed-elements-react) - 2026-12-08
+
+Bump packages for vulnerability fixes
+
+#### [2.1.1](https://github.com/iTwin/changed-elements-react/tree/v2.1.1/packages/changed-elements-react) - 2026-12-08
+
+Version-only release to configure npm trusted publishing.
+
 ## 2.1.0
 
 ### Minor Changes
