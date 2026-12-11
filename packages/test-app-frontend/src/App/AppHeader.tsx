@@ -2,13 +2,14 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
-import { SvgDeveloper, SvgMoon, SvgSun } from "@itwin/itwinui-icons-react";
+import { SvgDeveloper, SvgMoon, SvgSettings, SvgSun } from "@itwin/itwinui-icons-react";
 import {
-  Button, DropdownMenu, Header, HeaderLogo, IconButton, MenuItem, Avatar, getUserColor
+  Button, DropdownMenu, Header, HeaderLogo, IconButton, MenuDivider, MenuItem, Avatar, getUserColor
 } from "@itwin/itwinui-react";
 import { type ReactElement, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { getApiMode, setApiMode, type ApiMode, type SplitOrientation } from "../settings.js";
 import { useAppContext } from "./AppContext.js";
 import { AuthorizationState, useAuthorization } from "./Authorization.js";
 import { GetUserProfileResult, getUserProfile } from "./ITwinApi.js";
@@ -42,6 +43,7 @@ export function AppHeader(): ReactElement {
     : null;
 
   const actions = [
+    <SettingsButton key="Settings" />,
     <ThemeButton key="Theme Toggle" />,
     <IconButton
       key="Repository"
@@ -122,5 +124,56 @@ function ThemeButton(): ReactElement {
     <IconButton styleType="borderless" onClick={handleClick}>
       {theme !== "dark" ? <SvgMoon /> : <SvgSun />}
     </IconButton>
+  );
+}
+
+const apiModes: Array<{ mode: ApiMode; label: string; sublabel: string; }> = [
+  { mode: "v2", label: "V2 API", sublabel: "Comparison jobs" },
+  { mode: "v3", label: "V3 API", sublabel: "Diff jobs" },
+  { mode: "v2-vs-v3", label: "V2 vs V3", sublabel: "Both, in a split screen" },
+];
+
+const splitOrientations: Array<{ orientation: SplitOrientation; label: string; }> = [
+  { orientation: "side-by-side", label: "Split side by side" },
+  { orientation: "stacked", label: "Split stacked" },
+];
+
+function SettingsButton(): ReactElement {
+  const { splitOrientation, setSplitOrientation } = useAppContext();
+  const apiMode = getApiMode();
+
+  const handleApiModeClick = (mode: ApiMode) => {
+    if (mode !== apiMode) {
+      setApiMode(mode);
+      // The API version is wired into the viewer when it starts
+      window.location.reload();
+    }
+  };
+
+  return (
+    <DropdownMenu
+      menuItems={(close) => [
+        ...apiModes.map(({ mode, label, sublabel }) => (
+          <MenuItem key={mode} isSelected={mode === apiMode} sublabel={sublabel} onClick={() => handleApiModeClick(mode)}>
+            {label}
+          </MenuItem>
+        )),
+        <MenuDivider key="divider" />,
+        ...splitOrientations.map(({ orientation, label }) => (
+          <MenuItem
+            key={orientation}
+            isSelected={orientation === splitOrientation}
+            disabled={apiMode !== "v2-vs-v3"}
+            onClick={() => { setSplitOrientation(orientation); close(); }}
+          >
+            {label}
+          </MenuItem>
+        )),
+      ]}
+    >
+      <IconButton styleType="borderless" label="Changed Elements API settings">
+        <SvgSettings />
+      </IconButton>
+    </DropdownMenu>
   );
 }

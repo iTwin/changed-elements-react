@@ -79,6 +79,8 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
       }),
       manager.versionCompareStarted.addListener(() => {
         setIsComparisonStarted(true);
+        // Show the target version of a comparison that was started through the manager, not this widget
+        setTargetVersion((prev) => prev?.id === manager.targetVersion?.id ? prev : manager.targetVersion);
       }),
       manager.versionCompareStartFailed.addListener(() => {
         setIsComparing(false);

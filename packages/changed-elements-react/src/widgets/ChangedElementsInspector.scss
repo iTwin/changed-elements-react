@@ -279,6 +279,10 @@
   cursor: pointer;
 }
 
+.vc-element-node-highlight {
+  background-color: var(--iui-color-background-warning-muted);
+}
+
 .selected {
   background-color: var(--iui-color-background-accent-muted);
 }

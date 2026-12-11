@@ -1,0 +1,55 @@
+/*---------------------------------------------------------------------------------------------
+* Copyright (c) Bentley Systems, Incorporated. All rights reserved.
+* See LICENSE.md in the project root for license terms and full copyright notice.
+*--------------------------------------------------------------------------------------------*/
+
+.split-compare {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.split-compare-summary {
+  padding: var(--iui-size-2xs) var(--iui-size-s);
+  border-bottom: 1px solid var(--iui-color-border);
+}
+
+.split-compare-summary[data-status="positive"] {
+  background-color: var(--iui-color-background-positive-muted);
+}
+
+.split-compare-summary[data-status="warning"] {
+  background-color: var(--iui-color-background-warning-muted);
+}
+
+.split-compare-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 2px;
+  background-color: var(--iui-color-border);
+}
+
+.split-compare-panes[data-orientation="stacked"] {
+  flex-direction: column;
+}
+
+.split-compare-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--iui-color-background);
+}
+
+.split-compare-pane-label {
+  padding: var(--iui-size-2xs) var(--iui-size-s);
+  font-weight: var(--iui-font-weight-semibold);
+}
+
+.split-compare-pane iframe {
+  flex: 1;
+  min-height: 0;
+  border: none;
+}

@@ -10,6 +10,7 @@ import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import "@itwin/itwinui-react/styles.css";
 
 import { applyAuthUrlPrefix, clientId } from "../environment.js";
+import { getSplitOrientation, isEmbeddedPane, isSplitHost, setSplitOrientation } from "../settings.js";
 import { AppContext, appContext } from "./AppContext.js";
 import { AppHeader } from "./AppHeader.js";
 import {
@@ -20,6 +21,7 @@ import { ErrorPage } from "./errors/ErrorPage.js";
 import { IModelBrowser } from "./imodel-browser/IModelBrowser.js";
 import { ITwinBrowser } from "./imodel-browser/ITwinBrowser.js";
 import type { ITwinJsApp } from "./ITwinJsApp/ITwinJsApp.js";
+import { SplitCompareHost } from "./v2v3/SplitCompareHost.js";
 
 import "./App.css";
 
@@ -27,6 +29,11 @@ export function App(): ReactElement {
   const [appContextValue, setAppContextValue] = useState<AppContext>({
     theme: "light",
     setTheme: (theme) => setAppContextValue((prev) => ({ ...prev, theme })),
+    splitOrientation: getSplitOrientation(),
+    setSplitOrientation: (splitOrientation) => {
+      setSplitOrientation(splitOrientation);
+      setAppContextValue((prev) => ({ ...prev, splitOrientation }));
+    },
   });
 
   return (
@@ -41,9 +48,10 @@ export function App(): ReactElement {
         scope="itwin-platform"
       >
           <PageLayout>
-            <PageLayout.Header>
+            {/* A pane of the V2 vs V3 mode sits under its host's header */}
+            {!isEmbeddedPane && <PageLayout.Header>
               <AppHeader />
-            </PageLayout.Header>
+            </PageLayout.Header>}
             <Routes>
               <Route path="/auth/callback" element={<SignInCallback />} />
               <Route path="/auth/silent" element={<SignInSilentCallback />} />
@@ -116,7 +124,8 @@ function useBackgroundITwinJsAppLoading(): typeof ITwinJsApp | undefined {
   const { authorizationClient } = useAuthorization();
   useEffect(
     () => {
-      if (!authorizationClient) {
+      // The host of the V2 vs V3 mode runs its viewers in iframes, not in this document
+      if (!authorizationClient || isSplitHost) {
         return;
       }
 
@@ -145,6 +154,10 @@ function OpenIModel(props: OpenIModelProps): ReactElement | null {
   const { iTwinId, iModelId } = useParams<{ iTwinId: string; iModelId: string; }>();
   if (iTwinId === undefined || iModelId === undefined) {
     return null;
+  }
+
+  if (isSplitHost) {
+    return <SplitCompareHost iTwinId={iTwinId} iModelId={iModelId} />;
   }
 
   if (props.iTwinJsApp === undefined || authorizationClient === undefined) {

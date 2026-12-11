@@ -11,7 +11,7 @@ import React from "react";
 
 import type { ChangedElementEntry } from "../api/ChangedElementEntryCache.js";
 import { getTypeOfChangeTooltip } from "../api/ChangesTooltipProvider.js";
-import { VersionCompare } from "../api/VersionCompare.js";
+import { VersionCompare, type ChangedElementEntryDecoration } from "../api/VersionCompare.js";
 
 import "./ChangedElementsInspector.scss";
 
@@ -29,6 +29,7 @@ export interface ElementListNodeProps {
   wantChangeSquare: boolean;
   loadingChildren: boolean;
   element?: ChangedElementEntry;
+  decoration?: ChangedElementEntryDecoration;
   toggleVisibility: () => void;
   onInspect: () => void;
   onClick?: () => void;
@@ -131,7 +132,8 @@ export class ElementNodeComponent extends React.Component<ElementListNodeProps> 
   }
 
   public override render() {
-    const nodeClasses = `element-node ${this.props.selected ? "selected" : ""}`;
+    const decoration = this.props.decoration;
+    const nodeClasses = `element-node ${this.props.selected ? "selected" : ""} ${decoration?.highlight ? "vc-element-node-highlight" : ""}`;
     const classes = `element-label ${!this.props.wantChangeSquare ? this._getChangeClassName(this.props.opcode) : ""}`;
     const label =
       typeof this.props.label === "string"
@@ -146,7 +148,8 @@ export class ElementNodeComponent extends React.Component<ElementListNodeProps> 
       ")" +
       (this.props.wantTypeTooltip && this.props.opcode === DbOpcode.Update && !this.props.isModel
         ? "\n" + getTypeOfChangeTooltip(this.props.element, false)
-        : "");
+        : "") +
+      (decoration?.tooltip ? "\n\n" + decoration.tooltip : "");
     return (
       <div
         key={this.props.id}

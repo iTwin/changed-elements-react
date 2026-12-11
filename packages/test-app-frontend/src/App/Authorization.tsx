@@ -12,6 +12,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import { applyUrlPrefix } from "../environment.js";
+import { isEmbeddedPane } from "../settings.js";
 import { LoadingScreen } from "./common/LoadingScreen.js";
 import { ErrorPage } from "./errors/ErrorPage.js";
 
@@ -399,7 +400,8 @@ export function SignInSilent(): ReactElement {
 
   useEffect(
     () => {
-      if (inProgress.current || state !== AuthorizationState.Pending || window.self !== window.top) {
+      const inForeignFrame = window.self !== window.top && !isEmbeddedPane;
+      if (inProgress.current || state !== AuthorizationState.Pending || inForeignFrame) {
         // It could be that parent document has already initiated silent sign-in in an invisible iframe, and now the
         // identity provider has redirected the iframe back to the app.
         return;

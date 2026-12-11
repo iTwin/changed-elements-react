@@ -40,8 +40,10 @@ import { Presentation } from "@itwin/presentation-frontend";
 import { ModelsTreeComponent, TreeWidget } from "@itwin/tree-widget-react";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { ChangesRpcInterface, RelationshipClassWithDirection } from "../../../../test-app-backend/src/RPC/ChangesRpcInterface.js";
-import { applyUrlPrefix, localBackendPort, runExperimental, useDirectComparison, useV3Comparison, usingLocalBackend } from "../../environment.js";
+import { applyUrlPrefix, localBackendPort, runExperimental, useDirectComparison, usingLocalBackend } from "../../environment.js";
+import { apiVersion, isEmbeddedPane } from "../../settings.js";
 import { LoadingScreen } from "../common/LoadingScreen.js";
+import { getEntryDecoration, initializePaneSync, trackComparisonJobClient } from "../v2v3/paneSync.js";
 import { AppUiVisualizationHandler } from "./AppUi/AppUiVisualizationHandler.js";
 import { UIFramework } from "./AppUi/UiFramework.js";
 import { getSchemaContext } from "./AppUi/presentation/SchemaContextProvider.js";
@@ -95,14 +97,15 @@ export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
           leftPanelProps: {
             resizable: true,
             pinned: true,
-            defaultState: StagePanelState.Open,
+            // A pane of the V2 vs V3 mode has half the room
+            defaultState: isEmbeddedPane ? StagePanelState.Minimized : StagePanelState.Open,
             size: 350,
           },
           rightPanelProps: {
             resizable: true,
             pinned: true,
             defaultState: StagePanelState.Open,
-            size: 400,
+            size: isEmbeddedPane ? 320 : 400,
             maxSizeSpec: Number.POSITIVE_INFINITY,
           },
         };
@@ -137,7 +140,7 @@ export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
 
   const comparisonJobClient = useMemo(
     () => {
-      if (useV3Comparison) {
+      if (apiVersion === "v3") {
         return new DiffJobClient({
           baseUrl: applyUrlPrefix("https://api.bentley.com/changedelements"),
           getAccessToken: VersionCompare.getAccessToken,
@@ -153,6 +156,7 @@ export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
     },
     [iModelsClient],
   );
+  useEffect(() => trackComparisonJobClient(comparisonJobClient), [comparisonJobClient]);
 
   if (loadingState === "opening-imodel") {
     return <LoadingScreen>Opening iModel...</LoadingScreen>;
@@ -291,7 +295,12 @@ export async function initializeITwinJsApp(authorizationClient: AuthorizationCli
     changesProvider: useDirectComparison ? changesProvider : undefined,
     colorOverrideProvider: useDirectComparison ? colorOverrideProvider : undefined,
     onInstancesSelected: useDirectComparison ? onInstancesSelected : undefined,
+    getEntryDecoration: isEmbeddedPane ? getEntryDecoration : undefined,
   });
+
+  if (VersionCompare.manager) {
+    initializePaneSync(VersionCompare.manager);
+  }
 
   ReducerRegistryInstance.registerReducer("versionCompareState", VersionCompareReducer);
   }
@@ -406,7 +415,7 @@ class MainFrontstageItemsProvider implements UiItemsProvider {
       return [{
         id: "ChangedElementsWidget",
         content: <ChangedElementsWidget
-          apiVersion={useV3Comparison ? "v3" : "v2"}
+          apiVersion={apiVersion}
           feedbackUrl="https://example.com"
           iModelConnection={UiFramework.getIModelConnection()!}
           enableComparisonJobUpdateToasts

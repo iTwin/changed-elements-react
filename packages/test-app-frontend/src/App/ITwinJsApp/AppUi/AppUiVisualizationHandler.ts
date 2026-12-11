@@ -8,7 +8,9 @@ import {
   type SideBySideVisualizationManager, type VersionCompareManager,
   type VersionCompareVisualizationManager, type VisualizationHandler
 } from "@itwin/changed-elements-react";
+import { Presentation } from "@itwin/presentation-frontend";
 
+import { notifyPropertyComparisonStarted } from "../../v2v3/paneSync.js";
 import { PropertyComparisonFrontstage } from "./PropertyComparisonFrontstage.js";
 import { VersionCompareFrontstageManager } from "./VersionCompareFrontstageManager.js";
 
@@ -105,7 +107,18 @@ export class AppUiVisualizationHandler implements VisualizationHandler {
     const currentIModel = this._manager.currentIModel;
     const targetIModel = this._manager.targetIModel;
     if (this._frontstageManager && currentIModel && targetIModel) {
+      // Opening the frontstage clears the selection, so note what is being inspected first
+      const elementIds = new Set<string>();
+      Presentation.selection.getSelection(currentIModel).instanceKeys.forEach((ids) => {
+        ids.forEach((id) => elementIds.add(id));
+      });
+
       await this._frontstageManager.initializePropertyComparison(currentIModel, targetIModel);
+
+      // The frontstage stays closed when the selection cannot be inspected
+      if (UiFramework.frontstages.activeFrontstageId === PropertyComparisonFrontstage.id) {
+        notifyPropertyComparisonStarted([...elementIds]);
+      }
     }
   }
 

@@ -16,6 +16,7 @@ pnpm install
 
 * `pnpm start` – starts the test app, available on [http://localhost:2363](http://localhost:2363)
   * To enable iTwin Platform features, create `packages/test-app-frontend/.env.local` file based on contents of `packages/test-app-frontend/.env`
+  * The settings menu in the test app header selects the Changed Elements API version (V2 or V3). Its "V2 vs V3" mode splits the screen into one viewer per API version, with synchronized views, selection and property comparison. Start a comparison against the same named version in both panes: changed elements that the two versions report differently are highlighted, and their tooltips list the differences.
 * `pnpm test` – runs all unit tests
 * `pnpm run cover` – runs all unit tests and calculates test coverage
 * `pnpm run lint` – runs ESLint on all TypeScript files in this repository

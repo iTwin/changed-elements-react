@@ -9,6 +9,8 @@ import { forwardRef, useCallback, useEffect, useRef, type ReactElement } from "r
 import { FixedSizeList } from "react-window";
 import InfiniteLoader from "react-window-infinite-loader";
 
+import type { ChangedElementEntry } from "../api/ChangedElementEntryCache.js";
+import type { ChangedElementEntryDecoration } from "../api/VersionCompare.js";
 import { ResizeObserverWrapper } from "../ResizeObserver.js";
 import { mergeRefs } from "../common.js";
 import { ElementNodeComponent } from "./ElementNodeComponent.js";
@@ -48,6 +50,9 @@ export interface ElementsListProps {
 
   /** Whether a node has children and should show a chevron. */
   hasChildren: (node: TreeNodeItem) => boolean;
+
+  /** Application-provided decoration for an element row. */
+  getEntryDecoration?: (entry: ChangedElementEntry) => ChangedElementEntryDecoration | undefined;
 
   /** Event triggered when nodes should be reloaded in the list. */
   nodesReloaded: BeEvent<() => void>;
@@ -130,10 +135,12 @@ export const ElementsList = forwardRef<HTMLDivElement, ElementsListProps>(
 
     const renderNode = useCallback(
       (item: TreeNodeItem) => {
+        const element: ChangedElementEntry | undefined = item.extendedData?.element;
         return (
           <ElementNodeComponent
             id={item.id}
-            element={item.extendedData?.element}
+            element={element}
+            decoration={element && props.getEntryDecoration && (0, props.getEntryDecoration)(element)}
             selected={(0, props.isSelected)(item)}
             label={item.label}
             isModel={item.extendedData?.isModel ?? false}
@@ -160,6 +167,7 @@ export const ElementsList = forwardRef<HTMLDivElement, ElementsListProps>(
         props.onInspect,
         props.onPropertyCompare,
         props.onNodeClick,
+        props.getEntryDecoration,
       ],
     );
 

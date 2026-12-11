@@ -8,6 +8,7 @@ import type { ModelProps, ChangesetIdWithIndex, TypeOfChange } from "@itwin/core
 import { FeatureSymbology, IModelApp, IModelConnection, ViewState } from "@itwin/core-frontend";
 import { KeySet } from "@itwin/presentation-common";
 
+import type { ChangedElementEntry } from "./ChangedElementEntryCache.js";
 import { ChangedElementsApiClient } from "./ChangedElementsApiClient.js";
 import { ChangedElementsClientBase } from "./ChangedElementsClientBase.js";
 import { VersionCompareManager } from "./VersionCompareManager.js";
@@ -180,6 +181,24 @@ export interface VersionCompareOptions {
    * @returns
    */
   onInstancesSelected?: (instances: ChangedECInstance[]) => Promise<void>;
+
+  /**
+   * Lets the application decorate rows of the changed elements list. Called while rendering each element row, so it
+   * must be cheap. Raise `VersionCompareManager.entryDecorationsChanged` when the returned values change.
+   * @alpha
+   */
+  getEntryDecoration?: (entry: ChangedElementEntry) => ChangedElementEntryDecoration | undefined;
+}
+
+/**
+ * Application-provided decoration for a row of the changed elements list.
+ * @alpha
+ */
+export interface ChangedElementEntryDecoration {
+  /** Renders the row with a highlighted background. */
+  highlight?: boolean;
+  /** Text appended to the row's tooltip. */
+  tooltip?: string;
 }
 
 /** Maintains all version compare related data for the applications. */

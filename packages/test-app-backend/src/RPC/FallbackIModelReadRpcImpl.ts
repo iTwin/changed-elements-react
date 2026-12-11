@@ -14,6 +14,13 @@ import { RpcTrace } from "@itwin/core-backend/lib/cjs/rpc/tracing";
  * This avoids acquiring Hub briefcase ids in the fallback path.
  */
 export class FallbackIModelReadRpcImpl extends IModelReadRpcImpl {
+  /**
+   * Fallback opens in progress, by checkpoint key. Requests for the same checkpoint that arrive together (the two
+   * panes of the test app's V2 vs V3 mode open the same iModels at the same time) share one download and one open,
+   * because a second open of the same key fails with "already in use".
+   */
+  private static readonly _pendingOpens = new Map<string, Promise<IModelConnectionProps>>();
+
   public override async getConnectionProps(tokenProps: IModelRpcOpenProps): Promise<IModelConnectionProps> {
     try {
       return await super.getConnectionProps(tokenProps);
@@ -48,20 +55,21 @@ export class FallbackIModelReadRpcImpl extends IModelReadRpcImpl {
         return existing.toJSON();
       }
 
-      const localFile = path.join(
-        IModelHost.cacheDir,
-        "rpc-fallback-checkpoints",
-        iModelId,
-        `${changeset.id}.bim`,
-      );
+      let pending = FallbackIModelReadRpcImpl._pendingOpens.get(key);
+      if (!pending) {
+        const localFile = path.join(
+          IModelHost.cacheDir,
+          "rpc-fallback-checkpoints",
+          iModelId,
+          `${changeset.id}.bim`,
+        );
+        pending = CheckpointManager.downloadCheckpoint({ checkpoint, localFile })
+          .then(() => SnapshotDb.openFile(localFile, { key }).toJSON())
+          .finally(() => FallbackIModelReadRpcImpl._pendingOpens.delete(key));
+        FallbackIModelReadRpcImpl._pendingOpens.set(key, pending);
+      }
 
-      await CheckpointManager.downloadCheckpoint({
-        checkpoint,
-        localFile,
-      });
-
-      const db = SnapshotDb.openFile(localFile, { key });
-      return db.toJSON();
+      return pending;
     }
   }
 }

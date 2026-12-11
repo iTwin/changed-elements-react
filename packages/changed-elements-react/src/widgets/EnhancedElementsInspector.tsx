@@ -527,6 +527,7 @@ export class ChangedElementsListComponent extends Component<ChangedElementsListP
     Presentation.selection.selectionChange.addListener(this._selectionChangedHandler);
     changedElementsWidgetAttachToViewportEvent.addListener(this.attachToViewport);
     this.props.dataProvider.searchUpdate.addListener(this._handleSearchUpdate);
+    this.props.manager.entryDecorationsChanged.addListener(this._refreshVisibility);
 
     // Only do this if we are not loading from a saved state
     // If loading from a saved state, the attach to viewport call will do the work
@@ -595,6 +596,7 @@ export class ChangedElementsListComponent extends Component<ChangedElementsListP
     Presentation.selection.selectionChange.removeListener(this._selectionChangedHandler);
     changedElementsWidgetAttachToViewportEvent.removeListener(this.attachToViewport);
     this.props.dataProvider.searchUpdate.removeListener(this._handleSearchUpdate);
+    this.props.manager.entryDecorationsChanged.removeListener(this._refreshVisibility);
 
     if (this._attachedVp) {
       this.dettachFromViewport(this._attachedVp);
@@ -1533,6 +1535,7 @@ export class ChangedElementsListComponent extends Component<ChangedElementsListP
           onNodeClick={this._onNodeClick}
           onPropertyCompare={this._onPropertyCompare}
           isSelected={this._isSelected}
+          getEntryDecoration={this.props.manager.options.getEntryDecoration}
           hasChildren={this._hasChildren}
           nodesReloaded={this._nodesUpdated}
         />

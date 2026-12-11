@@ -163,6 +163,13 @@ export class VersionCompareManager {
   /** Triggers during startup to show progress messages to any listener. */
   public loadingProgressEvent = new BeEvent<(message: string) => void>();
 
+  /**
+   * Raise when the values returned by the `getEntryDecoration` option have changed, so the changed elements list
+   * renders its rows again.
+   * @alpha
+   */
+  public entryDecorationsChanged = new BeEvent<() => void>();
+
   /** Current Version for comparison. */
   public currentVersion: NamedVersion | undefined;
 
