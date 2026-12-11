@@ -10,6 +10,10 @@
 }
 
 .split-compare-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iui-size-s);
   padding: var(--iui-size-2xs) var(--iui-size-s);
   border-bottom: 1px solid var(--iui-color-border);
 }
@@ -52,4 +56,8 @@
   flex: 1;
   min-height: 0;
   border: none;
+}
+
+.split-compare-summary button {
+  flex-shrink: 0;
 }

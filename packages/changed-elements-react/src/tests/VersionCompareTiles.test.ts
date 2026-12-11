@@ -77,6 +77,39 @@ describe("VersionCompareTiles Provider", () => {
     expect(initSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("displays only the elements that V2 and V3 report differently when given onlyElementsWithDiscrepancies", () => {
+    const provider = makeProvider();
+    provider.visibleChangedElems = [
+      ...entries,
+      mockChangedElementEntry("0x4", DbOpcode.Update),
+      mockChangedElementEntry("0x5", DbOpcode.Delete),
+    ];
+    provider.viewport = fakeViewport;
+    // 0x2 and 0x3 are changed elements, 0xa is not
+    provider.updateOptions({
+      wantModified: true, hideUnchanged: false, hideRemoved: false, hideModified: false,
+      onlyElementsWithDiscrepancies: new Set(["0x2", "0x3", "0xa"]),
+    });
+    provider.viewport = undefined;
+
+    const overrides = new FeatureSymbology.Overrides();
+    provider.addFeatureOverrides(overrides);
+    const transparency = (id: string) => overrides.getElementOverridesById(id)?.transparency;
+    expect(overrides.defaultOverrides.transparency).toBe(1);
+    expect(transparency("0x1")).toBe(1);
+    expect(transparency("0x4")).toBe(1);
+    expect(transparency("0x2")).toBe(0);
+    expect(overrides.getElementOverridesById("0x2")?.rgb).toBeDefined();
+    // Shown as an unchanged element
+    expect(transparency("0xa")).toBe(0.5);
+
+    const secondary = provider.secondaryIModelOverrides;
+    expect(secondary.getElementOverridesById("0x3")).toBeDefined();
+    expect(secondary.getElementOverridesById("0x2")).toBeDefined();
+    expect(secondary.getElementOverridesById("0x4")).toBeUndefined();
+    expect(secondary.getElementOverridesById("0x5")).toBeUndefined();
+  });
+
   it("honors externally assigned secondary iModel overrides", () => {
     const provider = makeProvider();
     const custom = new FeatureSymbology.Overrides();

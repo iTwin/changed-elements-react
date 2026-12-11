@@ -3,13 +3,13 @@
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
 import { PageLayout } from "@itwin/itwinui-layouts-react";
-import { Text } from "@itwin/itwinui-react";
-import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { Button, Text } from "@itwin/itwinui-react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 
 import type { PaneApiVersion } from "../../settings.js";
 import { useAppContext } from "../AppContext.js";
 import { diffComparisons, isSameComparison, type ComparisonDigest } from "./diffComparisons.js";
-import { openPaneChannel } from "./paneChannel.js";
+import { openPaneChannel, type PaneChannel } from "./paneChannel.js";
 
 import "./SplitCompareHost.css";
 
@@ -27,20 +27,33 @@ export function SplitCompareHost(props: SplitCompareHostProps): ReactElement {
   const { splitOrientation } = useAppContext();
   const [session] = useState(() => crypto.randomUUID());
   const [digests, setDigests] = useState<Partial<Record<PaneApiVersion, ComparisonDigest>>>({});
+  const [onlyDiscrepancies, setOnlyDiscrepancies] = useState(false);
+  const onlyDiscrepanciesRef = useRef(onlyDiscrepancies);
+  const channelRef = useRef<PaneChannel>();
 
   useEffect(
     () => {
       const channel = openPaneChannel(session, "host", ({ from, message }) => {
         if (from !== "host" && message.type === "comparison") {
           setDigests((prev) => ({ ...prev, [from]: message.digest }));
+        } else if (message.type === "hello" && onlyDiscrepanciesRef.current) {
+          // A pane that has just been loaded does not know what the others were asked to display
+          channel.post({ type: "discrepancies-only", enabled: true });
         }
       });
+      channelRef.current = channel;
       // Panes that were loaded before this listener post their comparison again
       channel.post({ type: "hello" });
       return () => channel.close();
     },
     [session],
   );
+
+  const handleOnlyDiscrepanciesChange = (enabled: boolean) => {
+    onlyDiscrepanciesRef.current = enabled;
+    setOnlyDiscrepancies(enabled);
+    channelRef.current?.post({ type: "discrepancies-only", enabled });
+  };
 
   const paneUrl = (api: PaneApiVersion) => {
     const params = new URLSearchParams({ embed: "1", api, session });
@@ -50,7 +63,12 @@ export function SplitCompareHost(props: SplitCompareHostProps): ReactElement {
   return (
     <PageLayout.Content>
       <div className="split-compare">
-        <ComparisonSummary v2={digests.v2} v3={digests.v3} />
+        <ComparisonSummary
+          v2={digests.v2}
+          v3={digests.v3}
+          onlyDiscrepancies={onlyDiscrepancies}
+          onOnlyDiscrepanciesChange={handleOnlyDiscrepanciesChange}
+        />
         <div className="split-compare-panes" data-orientation={splitOrientation}>
           {(["v2", "v3"] as const).map((api) => (
             <div key={api} className="split-compare-pane">
@@ -70,9 +88,12 @@ export function SplitCompareHost(props: SplitCompareHostProps): ReactElement {
 interface ComparisonSummaryProps {
   v2: ComparisonDigest | undefined;
   v3: ComparisonDigest | undefined;
+  onlyDiscrepancies: boolean;
+  onOnlyDiscrepanciesChange: (enabled: boolean) => void;
 }
 
-function ComparisonSummary({ v2, v3 }: ComparisonSummaryProps): ReactElement {
+function ComparisonSummary(props: ComparisonSummaryProps): ReactElement {
+  const { v2, v3, onlyDiscrepancies } = props;
   const diff = useMemo(
     () => v2 && v3 && isSameComparison(v2, v3) ? diffComparisons(v2, v3) : undefined,
     [v2, v3],
@@ -99,6 +120,17 @@ function ComparisonSummary({ v2, v3 }: ComparisonSummaryProps): ReactElement {
   return (
     <div className="split-compare-summary" data-status={status}>
       <Text variant="small">{[text, ...diff?.notes ?? []].join(" ")}</Text>
+      <Button
+        size="small"
+        styleType={onlyDiscrepancies ? "high-visibility" : "default"}
+        aria-pressed={onlyDiscrepancies}
+        // Can always be turned off, but turning it on takes results to compare
+        disabled={!diff && !onlyDiscrepancies}
+        title="Display only the elements that V2 and V3 report differently, in both views"
+        onClick={() => props.onOnlyDiscrepanciesChange(!onlyDiscrepancies)}
+      >
+        Show Only Discrepancies
+      </Button>
     </div>
   );
 }

@@ -46,6 +46,9 @@ let localDigest: ComparisonDigest | undefined;
 let localStart: ComparisonStart | undefined;
 let remoteDigest: ComparisonDigest | undefined;
 let differences = new Map<string, string[]>();
+/** True while both panes are on the same comparison, which is when differences means something. */
+let isComparable = false;
+let showOnlyDiscrepancies = false;
 
 let ignoreLocalViewUntil = 0;
 let viewPostScheduled = false;
@@ -115,6 +118,21 @@ export function trackComparisonJobClient(client: IComparisonJobClient): void {
   comparisonJobClient = client;
 }
 
+/**
+ * Makes this pane's comparison display only the elements that V2 and V3 report differently, when the host has asked
+ * for that. Call when the comparison's visualization has been created again, because that resets what it displays.
+ */
+export async function applyDiscrepancyFilter(): Promise<void> {
+  const visualization = manager?.visualization?.getSingleViewVisualizationManager();
+  const onlyElementsWithDiscrepancies = showOnlyDiscrepancies && isComparable ? new Set(differences.keys()) : undefined;
+  if (!visualization || (onlyElementsWithDiscrepancies === undefined && visualization.displayOptions.onlyElementsWithDiscrepancies === undefined)) {
+    return;
+  }
+
+  visualization.displayOptions.onlyElementsWithDiscrepancies = onlyElementsWithDiscrepancies;
+  await visualization.resetDisplay();
+}
+
 /** Decoration for a row of the changed elements list: what the other API version reports differently. */
 export function getEntryDecoration(entry: ChangedElementEntry): ChangedElementEntryDecoration | undefined {
   const lines = differences.get(entry.id);
@@ -164,6 +182,10 @@ function handleMessage({ from, message }: PaneEnvelope): void {
     }
     case "inspect":
       void applyRemoteInspect(message.elementIds);
+      break;
+    case "discrepancies-only":
+      showOnlyDiscrepancies = message.enabled;
+      void applyDiscrepancyFilter();
       break;
     case "inspect-closed":
       if (UiFramework.frontstages.activeFrontstageId === PropertyComparisonFrontstage.id) {
@@ -280,10 +302,13 @@ function updateDifferences(): void {
   if (localDigest !== undefined && remoteDigest !== undefined && isSameComparison(localDigest, remoteDigest)) {
     const [v2, v3] = apiVersion === "v2" ? [localDigest, remoteDigest] : [remoteDigest, localDigest];
     differences = diffComparisons(v2, v3).differences;
+    isComparable = true;
   } else {
     differences = new Map();
+    isComparable = false;
   }
 
+  void applyDiscrepancyFilter();
   manager?.entryDecorationsChanged.raiseEvent();
 }
 

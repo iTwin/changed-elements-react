@@ -44,6 +44,16 @@ export interface VersionDisplayOptions {
   neverDrawn?: Set<string>;
   changedModels?: Set<string>;
   hiddenDeletedElements?: Set<string>;
+  /**
+   * Ids of the elements that the V2 and V3 versions of the Changed Elements API report differently for this
+   * comparison, for workflows that check one API version against the other (for example by running the same
+   * comparison through `ComparisonJobClient` and `DiffJobClient` and comparing the results).
+   *
+   * When defined, the comparison displays only these elements and hides every other one, changed or not. Those of
+   * them that are changed elements in this comparison keep their change color. The rest, which are elements that
+   * only the other API version reports as changed, are drawn as unchanged elements.
+   */
+  onlyElementsWithDiscrepancies?: Set<string>;
   emphasized?: boolean;
   colorOverrideProvider?: (visibleInstances: ChangedElementEntry[], hiddenInstances: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void;
 }
@@ -384,9 +394,14 @@ export class Provider
    * This also takes into account never drawn elements passed via display options to the provider
    */
   public addFeatureOverrides(overrides: FeatureSymbology.Overrides): void {
+    const onlyElementsWithDiscrepancies = this._options?.onlyElementsWithDiscrepancies;
     overrides.setDefaultOverrides(
-      this._wantHideUnchanged() ? hiddenAppearance : unchangedAppearance,
+      this._wantHideUnchanged() || onlyElementsWithDiscrepancies ? hiddenAppearance : unchangedAppearance,
     );
+
+    // Discrepancies that are not changed elements here (only the other API version reports them) get no change
+    // color below, so draw them as unchanged
+    const unchangedDiscrepancies = new Set(onlyElementsWithDiscrepancies);
 
     const inserted = FeatureAppearance.fromJSON({
       rgb: VersionCompareVisualizationManager.colorInsertedRgb(),
@@ -400,9 +415,11 @@ export class Provider
     });
 
     for (const elem of this._insertedElems) {
+      unchangedDiscrepancies.delete(elem.id);
       // Check if user is emphasizing some elements, and if so, override said elements
       if (this._internalAlwaysDrawn.size === 0 || this._internalAlwaysDrawn.has(elem.id)) {
-        overrides.override({ elementId: elem.id, appearance: inserted });
+        const appearance = onlyElementsWithDiscrepancies && !onlyElementsWithDiscrepancies.has(elem.id) ? hiddenAppearance : inserted;
+        overrides.override({ elementId: elem.id, appearance });
       }
     }
 
@@ -428,17 +445,25 @@ export class Provider
           : undefined,
     });
     for (const elem of this._updatedElems) {
+      unchangedDiscrepancies.delete(elem.id);
       // Check if user is emphasizing some elements, and if so, only override said elements
       if (this._internalAlwaysDrawn.size === 0 || this._internalAlwaysDrawn.has(elem.id)) {
         // TODO: Appropriate type of change enum
-        const appearance = elem.indirect
+        const appearance = onlyElementsWithDiscrepancies && !onlyElementsWithDiscrepancies.has(elem.id)
+          ? hiddenAppearance
+          : elem.indirect
             ? updatedIndirectly
             : updated;
         overrides.override({ elementId: elem.id, appearance: appearance });
       }
     }
 
+    for (const elem of this._deletedElems) {
+      unchangedDiscrepancies.delete(elem.id);
+    }
+
     for (const elem of this.hiddenChangedElems){
+      unchangedDiscrepancies.delete(elem.id);
       // If the user has hidden elements, we have to override them with the hidden appearance
       if (this._internalAlwaysDrawn.size === 0 || this._internalAlwaysDrawn.has(elem.id)) {
         overrides.override({
@@ -446,6 +471,10 @@ export class Provider
           appearance: hiddenAppearance,
         });
       }
+    }
+
+    for (const elementId of unchangedDiscrepancies) {
+      overrides.override({ elementId, appearance: unchangedAppearance });
     }
 
     /** Allow apps to define their own color overrides if provided */
@@ -508,12 +537,14 @@ export class Provider
 
     const hiddenDeletedElements =
       this._options?.hiddenDeletedElements ?? new Set<string>();
+    const onlyElementsWithDiscrepancies = this._options?.onlyElementsWithDiscrepancies;
+    const isDisplayed = (e: ChangedElementEntry) => !neverDrawn.has(e.id) && (!onlyElementsWithDiscrepancies || onlyElementsWithDiscrepancies.has(e.id));
 
     // Handle removed elements that are in secondary iModel
     if (!this._wantHideRemoved()) {
       const deletedElemIds = new Set(
         this._deletedElems
-          .filter((e) => !neverDrawn.has(e.id) && !hiddenDeletedElements.has(e.id))
+          .filter((e) => isDisplayed(e) && !hiddenDeletedElements.has(e.id))
           .map((e) => e.id),
       );
       // Set override for the deleted element ids with the given color
@@ -527,7 +558,7 @@ export class Provider
     // Handle modified elements that are in secondary iModel
     if (this._options?.wantModified && !this._wantHideModified()) {
       const modifiedElemIds = new Set(
-        this._updatedElems.filter((e) => !neverDrawn.has(e.id)).map((e) => e.id),
+        this._updatedElems.filter(isDisplayed).map((e) => e.id),
       );
       // Set override for the modified element ids with the given color
       this._overrideSecondaryIModelElements(

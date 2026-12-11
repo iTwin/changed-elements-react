@@ -20,7 +20,9 @@ export type PaneMessage =
   | { type: "visibility"; visibility: ComparisonVisibility; }
   /** Sender has opened property comparison for the given elements. */
   | { type: "inspect"; elementIds: string[]; }
-  | { type: "inspect-closed"; };
+  | { type: "inspect-closed"; }
+  /** Host asks the panes to display only the elements that V2 and V3 report differently, or everything again. */
+  | { type: "discrepancies-only"; enabled: boolean; };
 
 /** What a pane needs to start the comparison that another pane has started. */
 export interface ComparisonStart {

@@ -10,7 +10,7 @@ import {
 } from "@itwin/changed-elements-react";
 import { Presentation } from "@itwin/presentation-frontend";
 
-import { notifyPropertyComparisonStarted } from "../../v2v3/paneSync.js";
+import { applyDiscrepancyFilter, notifyPropertyComparisonStarted } from "../../v2v3/paneSync.js";
 import { PropertyComparisonFrontstage } from "./PropertyComparisonFrontstage.js";
 import { VersionCompareFrontstageManager } from "./VersionCompareFrontstageManager.js";
 
@@ -77,6 +77,8 @@ export class AppUiVisualizationHandler implements VisualizationHandler {
         // Wrap the color override provider to allow customization of coloring via initialization options
         this._manager.getColorOverrideProvider(),
       );
+      // The visualization has just been created again, with default display options
+      await applyDiscrepancyFilter();
 
       if (options?.focusedSelection) {
         const elementIds = new Set<string>();
