@@ -95,3 +95,27 @@
 .split-compare-legend-swatch[data-striped="true"] {
   background-image: repeating-linear-gradient(-45deg, var(--swatch-color) 0 4px, transparent 4px 8px);
 }
+.split-compare-types {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--iui-size-xs);
+  max-height: 60vh;
+  max-width: 28rem;
+  overflow-y: auto;
+  padding: var(--iui-size-s);
+}
+
+.split-compare-types fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iui-size-2xs);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.split-compare-types legend {
+  padding: 0;
+  font-weight: var(--iui-font-weight-semibold);
+}

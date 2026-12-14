@@ -18,7 +18,8 @@ import { apiVersion, paneSyncSession } from "../../settings.js";
 import { getComparisonRange, isAutoStartingComparison } from "../ITwinJsApp/autoStartComparison.js";
 import { PropertyComparisonFrontstage } from "../ITwinJsApp/AppUi/PropertyComparisonFrontstage.js";
 import {
-  diffComparisons, isSameComparison, type ComparisonDigest, type ElementDigest
+  diffComparisons, getDiscrepancyElementIds, isSameComparison, type ComparisonDiff, type ComparisonDigest,
+  type ElementDigest
 } from "./diffComparisons.js";
 import {
   openPaneChannel, type ComparisonStart, type ComparisonVisibility, type PaneChannel, type PaneEnvelope
@@ -50,9 +51,11 @@ let differences = new Map<string, string[]>();
 /** Elements of differences that the other pane's API version does not report at all. */
 let onlyInOne = new Set<string>();
 let childrenDecorations = new WeakMap<ChangedElementEntry, ChangedElementEntryDecoration | undefined>();
-/** True while both panes are on the same comparison, which is when differences means something. */
-let isComparable = false;
 let showOnlyDiscrepancies = false;
+/** Keys of the kinds of differences to show then. All of them when undefined. */
+let discrepancyGroups: string[] | undefined;
+/** Defined while both panes are on the same comparison, which is when differences mean something. */
+let diff: ComparisonDiff | undefined;
 
 let ignoreLocalViewUntil = 0;
 let viewPostScheduled = false;
@@ -128,7 +131,9 @@ export function trackComparisonJobClient(client: IComparisonJobClient): void {
  */
 export async function applyDiscrepancyFilter(): Promise<void> {
   const visualization = manager?.visualization?.getSingleViewVisualizationManager();
-  const onlyElementsWithDiscrepancies = showOnlyDiscrepancies && isComparable ? new Set(differences.keys()) : undefined;
+  const onlyElementsWithDiscrepancies = showOnlyDiscrepancies && diff
+    ? getDiscrepancyElementIds(diff, discrepancyGroups)
+    : undefined;
   if (!visualization || (onlyElementsWithDiscrepancies === undefined && visualization.displayOptions.onlyElementsWithDiscrepancies === undefined)) {
     return;
   }
@@ -214,6 +219,7 @@ function handleMessage({ from, message }: PaneEnvelope): void {
       break;
     case "discrepancies-only":
       showOnlyDiscrepancies = message.enabled;
+      discrepancyGroups = message.groups;
       void applyDiscrepancyFilter();
       break;
     case "inspect-closed":
@@ -335,12 +341,12 @@ function setLocalDigest(digest: ComparisonDigest | undefined): void {
 function updateDifferences(): void {
   if (localDigest !== undefined && remoteDigest !== undefined && isSameComparison(localDigest, remoteDigest)) {
     const [v2, v3] = apiVersion === "v2" ? [localDigest, remoteDigest] : [remoteDigest, localDigest];
-    ({ differences, onlyInOne } = diffComparisons(v2, v3));
-    isComparable = true;
+    diff = diffComparisons(v2, v3);
+    ({ differences, onlyInOne } = diff);
   } else {
+    diff = undefined;
     differences = new Map();
     onlyInOne = new Set();
-    isComparable = false;
   }
 
   childrenDecorations = new WeakMap();

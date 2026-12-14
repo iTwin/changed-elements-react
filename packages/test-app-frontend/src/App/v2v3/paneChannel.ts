@@ -21,8 +21,11 @@ export type PaneMessage =
   /** Sender has opened property comparison for the given elements. */
   | { type: "inspect"; elementIds: string[]; }
   | { type: "inspect-closed"; }
-  /** Host asks the panes to display only the elements that V2 and V3 report differently, or everything again. */
-  | { type: "discrepancies-only"; enabled: boolean; };
+  /**
+   * Host asks the panes to display only the elements that V2 and V3 report differently, or everything again.
+   * groups narrows that down to the differences of the given `DiscrepancyGroup` keys; without it, all of them.
+   */
+  | { type: "discrepancies-only"; enabled: boolean; groups?: string[]; };
 
 /** What a pane needs to start the comparison that another pane has started. */
 export interface ComparisonStart {
