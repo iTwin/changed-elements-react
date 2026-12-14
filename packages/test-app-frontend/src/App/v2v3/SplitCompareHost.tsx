@@ -225,6 +225,7 @@ function DiscrepancyTypePicker(props: DiscrepancyTypePickerProps): ReactElement 
   return (
     <Popover
       applyBackground
+      className="split-compare-types-popover"
       placement="bottom-end"
       content={
         <div className="split-compare-types">

@@ -95,14 +95,19 @@
 .split-compare-legend-swatch[data-striped="true"] {
   background-image: repeating-linear-gradient(-45deg, var(--swatch-color) 0 4px, transparent 4px 8px);
 }
+/* The popover itself scrolls, so that its background is as tall as what it shows. It may also get a maximum
+   height from iTwinUI to fit the window, which the content must not overflow. */
+.split-compare-types-popover {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
 .split-compare-types {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--iui-size-xs);
-  max-height: 60vh;
   max-width: 28rem;
-  overflow-y: auto;
   padding: var(--iui-size-s);
 }
 
