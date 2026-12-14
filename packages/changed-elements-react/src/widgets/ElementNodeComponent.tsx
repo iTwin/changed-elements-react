@@ -133,7 +133,7 @@ export class ElementNodeComponent extends React.Component<ElementListNodeProps> 
 
   public override render() {
     const decoration = this.props.decoration;
-    const nodeClasses = `element-node ${this.props.selected ? "selected" : ""} ${decoration?.highlight ? "vc-element-node-highlight" : ""}`;
+    const nodeClasses = `element-node ${this.props.selected ? "selected" : ""} ${decoration?.highlight ? (decoration.highlight === "strong" ? "vc-element-node-highlight-strong" : "vc-element-node-highlight") : ""} ${decoration?.striped ? "vc-element-node-highlight-striped" : ""}`;
     const classes = `element-label ${!this.props.wantChangeSquare ? this._getChangeClassName(this.props.opcode) : ""}`;
     const label =
       typeof this.props.label === "string"

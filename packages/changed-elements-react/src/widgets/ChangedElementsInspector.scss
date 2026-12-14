@@ -280,7 +280,19 @@
 }
 
 .vc-element-node-highlight {
-  background-color: var(--iui-color-background-warning-muted);
+  --vc-highlight-color: var(--iui-color-background-warning-muted);
+  background-color: var(--vc-highlight-color);
+}
+
+.vc-element-node-highlight-strong {
+  // Orange: there is no such token, so mix the warning and negative ones
+  --vc-highlight-color: color-mix(in srgb, var(--iui-color-background-warning) 30%, var(--iui-color-background-negative-muted));
+  background-color: var(--vc-highlight-color);
+}
+
+.vc-element-node-highlight-striped {
+  background-color: transparent;
+  background-image: repeating-linear-gradient(-45deg, var(--vc-highlight-color) 0 8px, transparent 8px 16px);
 }
 
 .selected {

@@ -23,6 +23,7 @@ import {
 } from "@itwin/changed-elements-react";
 import {
   AuthorizationClient, BentleyCloudRpcManager, BentleyCloudRpcParams, ChangesetIdWithIndex, FeatureAppearance, IModelReadRpcInterface, IModelTileRpcInterface,
+  IModelVersion,
   TypeOfChange
 } from "@itwin/core-common";
 import {
@@ -41,9 +42,10 @@ import { ModelsTreeComponent, TreeWidget } from "@itwin/tree-widget-react";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { ChangesRpcInterface, RelationshipClassWithDirection } from "../../../../test-app-backend/src/RPC/ChangesRpcInterface.js";
 import { applyUrlPrefix, localBackendPort, runExperimental, useDirectComparison, usingLocalBackend } from "../../environment.js";
-import { apiVersion, isEmbeddedPane } from "../../settings.js";
+import { apiVersion, comparisonRange, isEmbeddedPane, setComparisonRangeInUrl } from "../../settings.js";
 import { LoadingScreen } from "../common/LoadingScreen.js";
 import { getEntryDecoration, initializePaneSync, trackComparisonJobClient } from "../v2v3/paneSync.js";
+import { autoStartComparison, getComparisonRange } from "./autoStartComparison.js";
 import { AppUiVisualizationHandler } from "./AppUi/AppUiVisualizationHandler.js";
 import { UIFramework } from "./AppUi/UiFramework.js";
 import { getSchemaContext } from "./AppUi/presentation/SchemaContextProvider.js";
@@ -60,7 +62,17 @@ export interface ITwinJsAppProps {
 export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
   type LoadingState = "opening-imodel" | "opening-viewstate" | "creating-viewstate" | "loaded";
   const [loadingState, setLoadingState] = useState<LoadingState>("opening-imodel");
-  const iModel = useIModel(props.iTwinId, props.iModelId, props.authorizationClient);
+  const iModelsClient = useMemo(
+    () => {
+      return new ITwinIModelsClient({
+        baseUrl: applyUrlPrefix("https://api.bentley.com/imodels"),
+        getAccessToken: () => props.authorizationClient.getAccessToken(),
+        showHiddenNamedVersions: true,
+      });
+    },
+    [props.authorizationClient],
+  );
+  const iModel = useIModel(props.iTwinId, props.iModelId, props.authorizationClient, iModelsClient);
   useEffect(() => {
     if (!iModel) {
       return;
@@ -127,17 +139,6 @@ export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
     };
   }, [iModel]);
 
-  const iModelsClient = useMemo(
-    () => {
-      return new ITwinIModelsClient({
-        baseUrl: applyUrlPrefix("https://api.bentley.com/imodels"),
-        getAccessToken: () => props.authorizationClient.getAccessToken(),
-        showHiddenNamedVersions: true,
-      });
-    },
-    [props.authorizationClient],
-  );
-
   const comparisonJobClient = useMemo(
     () => {
       if (apiVersion === "v3") {
@@ -157,6 +158,15 @@ export function ITwinJsApp(props: ITwinJsAppProps): ReactElement | null {
     [iModelsClient],
   );
   useEffect(() => trackComparisonJobClient(comparisonJobClient), [comparisonJobClient]);
+  useEffect(
+    () => {
+      // Starts the comparison of the URL parameters, if any. It runs once per document and outlives this effect.
+      if (iModel && loadingState === "loaded") {
+        void autoStartComparison(iModel, iModelsClient, comparisonJobClient);
+      }
+    },
+    [iModel, loadingState, iModelsClient, comparisonJobClient],
+  );
 
   if (loadingState === "opening-imodel") {
     return <LoadingScreen>Opening iModel...</LoadingScreen>;
@@ -298,8 +308,18 @@ export async function initializeITwinJsApp(authorizationClient: AuthorizationCli
     getEntryDecoration: isEmbeddedPane ? getEntryDecoration : undefined,
   });
 
-  if (VersionCompare.manager) {
-    initializePaneSync(VersionCompare.manager);
+  const manager = VersionCompare.manager;
+  if (manager) {
+    initializePaneSync(manager);
+    if (!isEmbeddedPane) {
+      // Keeps the URL shareable. In the V2 vs V3 mode the host of the panes does this.
+      manager.versionCompareStarted.addListener(() => {
+        const range = getComparisonRange(manager);
+        if (range) {
+          setComparisonRangeInUrl(range);
+        }
+      });
+    }
   }
 
   ReducerRegistryInstance.registerReducer("versionCompareState", VersionCompareReducer);
@@ -310,6 +330,7 @@ function useIModel(
   iTwinId: string,
   iModelId: string,
   authorizationClient: AuthorizationClient,
+  iModelsClient: ITwinIModelsClient,
 ): IModelConnection | undefined {
   const [iModel, setIModel] = useState<IModelConnection>();
 
@@ -320,7 +341,21 @@ function useIModel(
       IModelApp.authorizationClient = authorizationClient;
 
       let disposed = false;
-      const iModelPromise = CheckpointConnection.openRemote(iTwinId, iModelId);
+      const iModelPromise = (async () => {
+        const endChangesetIndex = comparisonRange?.endChangesetIndex;
+        if (endChangesetIndex === undefined) {
+          return CheckpointConnection.openRemote(iTwinId, iModelId);
+        }
+
+        // A comparison from the URL ends at a given changeset, which is where the iModel has to be opened
+        const changesets = await iModelsClient.getChangesets({ iModelId, signal: AbortSignal.timeout(60_000) });
+        const end = changesets.find((changeset) => changeset.index === endChangesetIndex);
+        if (!end) {
+          throw new Error(`The iModel has no changeset with index ${endChangesetIndex}.`);
+        }
+
+        return CheckpointConnection.openRemote(iTwinId, iModelId, IModelVersion.asOfChangeSet(end.id));
+      })();
       void (async () => {
         try {
           const openedIModel = await iModelPromise;
@@ -344,7 +379,7 @@ function useIModel(
         })();
       };
     },
-    [authorizationClient, iModelId, iTwinId, toaster],
+    [authorizationClient, iModelId, iModelsClient, iTwinId, toaster],
   );
 
   return iModel;

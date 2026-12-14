@@ -61,3 +61,37 @@
 .split-compare-summary button {
   flex-shrink: 0;
 }
+
+.split-compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: var(--iui-size-2xs) var(--iui-size-m);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.split-compare-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--iui-size-xs);
+}
+
+/* Same colors as the vc-element-node-highlight classes of the changed elements list */
+.split-compare-legend-swatch {
+  --swatch-color: var(--iui-color-background-warning-muted);
+  width: var(--iui-size-l);
+  height: var(--iui-size-m);
+  border: 1px solid var(--iui-color-border);
+  background-color: var(--iui-color-background);
+  background-image: linear-gradient(var(--swatch-color), var(--swatch-color));
+}
+
+.split-compare-legend-swatch[data-color="missing"] {
+  --swatch-color: color-mix(in srgb, var(--iui-color-background-warning) 30%, var(--iui-color-background-negative-muted));
+}
+
+.split-compare-legend-swatch[data-striped="true"] {
+  background-image: repeating-linear-gradient(-45deg, var(--swatch-color) 0 4px, transparent 4px 8px);
+}

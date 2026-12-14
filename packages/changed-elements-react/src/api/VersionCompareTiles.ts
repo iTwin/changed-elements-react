@@ -52,6 +52,9 @@ export interface VersionDisplayOptions {
    * When defined, the comparison displays only these elements and hides every other one, changed or not. Those of
    * them that are changed elements in this comparison keep their change color. The rest, which are elements that
    * only the other API version reports as changed, are drawn as unchanged elements.
+   *
+   * The changed elements list also follows this option: it lists only these elements, and the models and parent
+   * elements that contain them. Raise `VersionCompareManager.entryDecorationsChanged` after changing it.
    */
   onlyElementsWithDiscrepancies?: Set<string>;
   emphasized?: boolean;

@@ -195,8 +195,10 @@ export interface VersionCompareOptions {
  * @alpha
  */
 export interface ChangedElementEntryDecoration {
-  /** Renders the row with a highlighted background. */
-  highlight?: boolean;
+  /** Renders the row with a highlighted background. `"strong"` uses a more prominent color than `true`. */
+  highlight?: boolean | "strong";
+  /** Renders the highlighted background as stripes, for example to tell a row apart whose children have the issue. */
+  striped?: boolean;
   /** Text appended to the row's tooltip. */
   tooltip?: string;
 }

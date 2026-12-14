@@ -1192,12 +1192,74 @@ export class ChangedElementsListComponent extends Component<ChangedElementsListP
     return item.extendedData.childrenEntries.length !== 0;
   }
 
-  public getNodes(): TreeNodeItem[] {
-    if (this.state.filteredNodes !== undefined) {
-      return this.state.filteredNodes;
+  /** Result of the last `onlyElementsWithDiscrepancies` filtering, kept so that rendering again does not redo it. */
+  private _discrepancyFilter?: {
+    ids: Set<string>;
+    modelIds: Set<string>;
+    /**
+     * Whether an entry or anything below it is in `ids`. Keyed by the entry object, because the cache replaces it
+     * when the entry loads, which is when its children become known.
+     */
+    shown: WeakMap<ChangedElementEntry, boolean>;
+    nodes: TreeNodeItem[];
+  };
+
+  /** Keeps the models and elements that are, or that contain, elements that V2 and V3 report differently. */
+  private _filterByDiscrepancies(source: TreeNodeItem[], ids: Set<string>): TreeNodeItem[] {
+    const entries = this.props.manager.changedElementsManager.entryCache.changedElementEntries;
+    let filter = this._discrepancyFilter;
+    if (filter?.ids !== ids) {
+      const modelIds = new Set<string>();
+      for (const id of ids) {
+        const modelId = entries.get(id)?.modelId;
+        if (modelId !== undefined) {
+          modelIds.add(modelId);
+        }
+      }
+
+      filter = this._discrepancyFilter = { ids, modelIds, shown: new WeakMap(), nodes: [] };
     }
 
-    return this.state.nodes;
+    const { modelIds, shown } = filter;
+    const nodes = source.filter((node) => {
+      if (node.extendedData?.isModel) {
+        return modelIds.has(node.id);
+      }
+
+      // The node may hold the entry as it was before it loaded, so prefer the one in the cache
+      const entry = entries.get(node.id) ?? (node.extendedData?.element as ChangedElementEntry | undefined);
+      if (entry === undefined) {
+        // An unchanged element in the hierarchy. It is one of the wanted ones when only the other API reports it.
+        return ids.has(node.id);
+      }
+
+      let result = shown.get(entry);
+      if (result === undefined) {
+        // `children` lists every element below the entry, not only the direct children. Until the entry has
+        // loaded it may be missing, and then the row stays: it loads when rendered, and that settles it.
+        result = ids.has(entry.id)
+          || (entry.children === undefined ? !entry.loaded : entry.children.some((id) => ids.has(id)));
+        shown.set(entry, result);
+      }
+
+      return result;
+    });
+
+    // Keep handing out the same array while the result is the same, so that the list does not reset
+    const previous = filter.nodes;
+    if (previous.length !== nodes.length || previous.some((node, i) => node !== nodes[i])) {
+      filter.nodes = nodes;
+    }
+
+    return filter.nodes;
+  }
+
+  public getNodes(): TreeNodeItem[] {
+    const nodes = this.state.filteredNodes ?? this.state.nodes;
+    const onlyElementsWithDiscrepancies = this.props.manager.visualization
+      ?.getSingleViewVisualizationManager()
+      ?.displayOptions.onlyElementsWithDiscrepancies;
+    return onlyElementsWithDiscrepancies ? this._filterByDiscrepancies(nodes, onlyElementsWithDiscrepancies) : nodes;
   }
 
   /** Handle clearing search */

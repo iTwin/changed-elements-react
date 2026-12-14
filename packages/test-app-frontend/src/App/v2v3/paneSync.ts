@@ -15,6 +15,7 @@ import {
 import { Presentation, type SelectionChangeEventArgs } from "@itwin/presentation-frontend";
 
 import { apiVersion, paneSyncSession } from "../../settings.js";
+import { getComparisonRange, isAutoStartingComparison } from "../ITwinJsApp/autoStartComparison.js";
 import { PropertyComparisonFrontstage } from "../ITwinJsApp/AppUi/PropertyComparisonFrontstage.js";
 import {
   diffComparisons, isSameComparison, type ComparisonDigest, type ElementDigest
@@ -46,6 +47,9 @@ let localDigest: ComparisonDigest | undefined;
 let localStart: ComparisonStart | undefined;
 let remoteDigest: ComparisonDigest | undefined;
 let differences = new Map<string, string[]>();
+/** Elements of differences that the other pane's API version does not report at all. */
+let onlyInOne = new Set<string>();
+let childrenDecorations = new WeakMap<ChangedElementEntry, ChangedElementEntryDecoration | undefined>();
 /** True while both panes are on the same comparison, which is when differences means something. */
 let isComparable = false;
 let showOnlyDiscrepancies = false;
@@ -130,6 +134,8 @@ export async function applyDiscrepancyFilter(): Promise<void> {
   }
 
   visualization.displayOptions.onlyElementsWithDiscrepancies = onlyElementsWithDiscrepancies;
+  // The changed elements list filters its rows by this option when it renders
+  manager?.entryDecorationsChanged.raiseEvent();
   await visualization.resetDisplay();
 }
 
@@ -137,10 +143,33 @@ export async function applyDiscrepancyFilter(): Promise<void> {
 export function getEntryDecoration(entry: ChangedElementEntry): ChangedElementEntryDecoration | undefined {
   const lines = differences.get(entry.id);
   if (lines === undefined) {
-    return undefined;
+    return getChildrenDecoration(entry);
   }
 
-  return { highlight: true, tooltip: `V2 vs V3 differences:\n${lines.map((line) => `- ${line}`).join("\n")}` };
+  return { highlight: onlyInOne.has(entry.id) ? "strong" : true, tooltip: `V2 vs V3 differences:\n${lines.map((line) => `- ${line}`).join("\n")}` };
+}
+
+/** Decoration for a row that has no differences itself, when elements below it have. */
+function getChildrenDecoration(entry: ChangedElementEntry): ChangedElementEntryDecoration | undefined {
+  // The row may hold the entry as it was before it loaded, which is when its children become known. The cache
+  // replaces the entry object then, so the object is a good key.
+  const current = manager?.changedElementsManager.entryCache.changedElementEntries.get(entry.id) ?? entry;
+  if (childrenDecorations.has(current)) {
+    return childrenDecorations.get(current);
+  }
+
+  // `children` lists every element below the entry, not only the direct children
+  const differing = (current.children ?? []).filter((id) => differences.has(id));
+  const unreported = differing.filter((id) => onlyInOne.has(id)).length;
+  const decoration: ChangedElementEntryDecoration | undefined = differing.length === 0 ? undefined : {
+    highlight: unreported > 0 ? "strong" : true,
+    striped: true,
+    tooltip: `V2 vs V3 differences are in ${differing.length} of the elements below this one, not in this one.`
+      + (unreported > 0 ? `\n- ${unreported} reported by only one API version` : "")
+      + (differing.length > unreported ? `\n- ${differing.length - unreported} reported differently` : ""),
+  };
+  childrenDecorations.set(current, decoration);
+  return decoration;
 }
 
 /** Call after this pane has opened property comparison, so that the other pane opens it for the same elements. */
@@ -211,6 +240,7 @@ function createDigest(versionCompareManager: VersionCompareManager): ComparisonD
     currentChangesetId: versionCompareManager.currentVersion?.changesetId ?? undefined,
     targetChangesetId: versionCompareManager.targetVersion?.changesetId ?? undefined,
     targetVersionName: versionCompareManager.targetVersion?.displayName,
+    ...getComparisonRange(versionCompareManager),
     elements,
   };
 }
@@ -239,7 +269,11 @@ async function followRemoteComparison(digest: ComparisonDigest, start: Compariso
 
   // Leave alone a pane that is on that comparison already, or busy starting one
   const isStarting = manager.isComparing && !manager.isComparisonReady;
-  if (followingRemoteComparison || isStarting || (localDigest && isSameComparison(localDigest, digest))) {
+  // ... or that is about to start the comparison of the URL parameters, which the other pane got as well
+  if (
+    followingRemoteComparison || isStarting || isAutoStartingComparison()
+    || (localDigest && isSameComparison(localDigest, digest))
+  ) {
     return;
   }
 
@@ -301,13 +335,15 @@ function setLocalDigest(digest: ComparisonDigest | undefined): void {
 function updateDifferences(): void {
   if (localDigest !== undefined && remoteDigest !== undefined && isSameComparison(localDigest, remoteDigest)) {
     const [v2, v3] = apiVersion === "v2" ? [localDigest, remoteDigest] : [remoteDigest, localDigest];
-    differences = diffComparisons(v2, v3).differences;
+    ({ differences, onlyInOne } = diffComparisons(v2, v3));
     isComparable = true;
   } else {
     differences = new Map();
+    onlyInOne = new Set();
     isComparable = false;
   }
 
+  childrenDecorations = new WeakMap();
   void applyDiscrepancyFilter();
   manager?.entryDecorationsChanged.raiseEvent();
 }

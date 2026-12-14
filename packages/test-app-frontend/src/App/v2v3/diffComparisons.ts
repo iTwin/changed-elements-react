@@ -26,12 +26,17 @@ export interface ComparisonDigest {
   currentChangesetId: string | undefined;
   targetChangesetId: string | undefined;
   targetVersionName: string | undefined;
+  /** Indexes of the first and the last changeset compared, when known. They go into the shareable URL. */
+  startChangesetIndex?: number;
+  endChangesetIndex?: number;
   elements: ElementDigest[];
 }
 
 export interface ComparisonDiff {
   /** Element id to the list of everything that V2 and V3 report differently for it. */
   differences: Map<string, string[]>;
+  /** Ids, among those of differences, of the elements that only one of the two reports. */
+  onlyInOne: Set<string>;
   onlyV2: number;
   onlyV3: number;
   /** Elements that both report, with different content. */
@@ -58,7 +63,7 @@ export function isSameComparison(a: ComparisonDigest, b: ComparisonDigest): bool
 
 /** Lists everything that the V2 and V3 results of the same comparison report differently. */
 export function diffComparisons(v2: ComparisonDigest, v3: ComparisonDigest): ComparisonDiff {
-  const diff: ComparisonDiff = { differences: new Map(), onlyV2: 0, onlyV3: 0, differing: 0, notes: [] };
+  const diff: ComparisonDiff = { differences: new Map(), onlyInOne: new Set(), onlyV2: 0, onlyV3: 0, differing: 0, notes: [] };
 
   // A result too large to load in full comes without property data. Comparing properties then would flag every
   // modified element, so say it once instead.
@@ -76,6 +81,7 @@ export function diffComparisons(v2: ComparisonDigest, v3: ComparisonDigest): Com
     const b = v3Elements.get(a.id);
     if (b === undefined) {
       diff.differences.set(a.id, ["Not reported by V3"]);
+      diff.onlyInOne.add(a.id);
       diff.onlyV2 += 1;
       continue;
     }
@@ -90,6 +96,7 @@ export function diffComparisons(v2: ComparisonDigest, v3: ComparisonDigest): Com
 
   for (const id of v3Elements.keys()) {
     diff.differences.set(id, ["Not reported by V2"]);
+    diff.onlyInOne.add(id);
     diff.onlyV3 += 1;
   }
 

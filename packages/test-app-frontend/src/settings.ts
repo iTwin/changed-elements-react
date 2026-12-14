@@ -51,3 +51,32 @@ export const isSplitHost: boolean = !isEmbeddedPane && getApiMode() === "v2-vs-v
 export const apiVersion: PaneApiVersion = isEmbeddedPane
   ? paneApi as PaneApiVersion
   : getApiMode() === "v3" ? "v3" : "v2";
+
+/** Changesets of a comparison, as the Changed Elements API takes them: the first and the last one it covers. */
+export interface ComparisonRange {
+  startChangesetIndex: number;
+  endChangesetIndex: number;
+}
+
+function parseComparisonRange(): ComparisonRange | undefined {
+  const startChangesetIndex = Number(urlParams.get("startChangesetIndex") ?? NaN);
+  const endChangesetIndex = Number(urlParams.get("endChangesetIndex") ?? NaN);
+  const isValid = Number.isSafeInteger(startChangesetIndex) && Number.isSafeInteger(endChangesetIndex)
+    && startChangesetIndex >= 1 && endChangesetIndex >= startChangesetIndex;
+  return isValid ? { startChangesetIndex, endChangesetIndex } : undefined;
+}
+
+/**
+ * Comparison that the app starts by itself once the iModel is open, from the `startChangesetIndex` and
+ * `endChangesetIndex` URL parameters. The iModel is opened at the end changeset.
+ */
+export const comparisonRange: ComparisonRange | undefined = parseComparisonRange();
+
+/** Puts the comparison into this document's URL, so that the URL can be shared to open the same comparison. */
+export function setComparisonRangeInUrl(range: ComparisonRange): void {
+  const url = new URL(window.location.href);
+  url.searchParams.set("startChangesetIndex", String(range.startChangesetIndex));
+  url.searchParams.set("endChangesetIndex", String(range.endChangesetIndex));
+  // Keeps the state that the router stores in the history entry
+  window.history.replaceState(window.history.state, "", url);
+}

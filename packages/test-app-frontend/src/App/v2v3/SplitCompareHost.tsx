@@ -6,7 +6,7 @@ import { PageLayout } from "@itwin/itwinui-layouts-react";
 import { Button, Text } from "@itwin/itwinui-react";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 
-import type { PaneApiVersion } from "../../settings.js";
+import { comparisonRange, setComparisonRangeInUrl, type PaneApiVersion } from "../../settings.js";
 import { useAppContext } from "../AppContext.js";
 import { diffComparisons, isSameComparison, type ComparisonDigest } from "./diffComparisons.js";
 import { openPaneChannel, type PaneChannel } from "./paneChannel.js";
@@ -49,6 +49,20 @@ export function SplitCompareHost(props: SplitCompareHostProps): ReactElement {
     [session],
   );
 
+  // Once both panes are on the same comparison, the URL of this page opens that comparison in both
+  const { v2, v3 } = digests;
+  const sharedComparison = v2 && v3 && isSameComparison(v2, v3) ? v2 : undefined;
+  const startChangesetIndex = sharedComparison?.startChangesetIndex;
+  const endChangesetIndex = sharedComparison?.endChangesetIndex;
+  useEffect(
+    () => {
+      if (startChangesetIndex !== undefined && endChangesetIndex !== undefined) {
+        setComparisonRangeInUrl({ startChangesetIndex, endChangesetIndex });
+      }
+    },
+    [startChangesetIndex, endChangesetIndex],
+  );
+
   const handleOnlyDiscrepanciesChange = (enabled: boolean) => {
     onlyDiscrepanciesRef.current = enabled;
     setOnlyDiscrepancies(enabled);
@@ -57,6 +71,12 @@ export function SplitCompareHost(props: SplitCompareHostProps): ReactElement {
 
   const paneUrl = (api: PaneApiVersion) => {
     const params = new URLSearchParams({ embed: "1", api, session });
+    // The comparison that this page was opened with, not the one in its URL now: changing an iframe's URL reloads it
+    if (comparisonRange) {
+      params.set("startChangesetIndex", String(comparisonRange.startChangesetIndex));
+      params.set("endChangesetIndex", String(comparisonRange.endChangesetIndex));
+    }
+
     return `/itwinjs/open-imodel/${props.iTwinId}/${props.iModelId}?${params.toString()}`;
   };
 
@@ -120,6 +140,7 @@ function ComparisonSummary(props: ComparisonSummaryProps): ReactElement {
   return (
     <div className="split-compare-summary" data-status={status}>
       <Text variant="small">{[text, ...diff?.notes ?? []].join(" ")}</Text>
+      {diff && <DifferenceLegend />}
       <Button
         size="small"
         styleType={onlyDiscrepancies ? "high-visibility" : "default"}
@@ -132,5 +153,26 @@ function ComparisonSummary(props: ComparisonSummaryProps): ReactElement {
         Show Only Discrepancies
       </Button>
     </div>
+  );
+}
+
+const legendItems = [
+  { color: "differing", label: "Reported differently", title: "Both API versions report the element, with different content. The row's tooltip lists the differences." },
+  { color: "missing", label: "Only in one API", title: "Only one of the two API versions reports the element as changed." },
+  { color: "differing", striped: true, label: "Children reported differently", title: "The element itself matches. Elements below it are reported differently." },
+  { color: "missing", striped: true, label: "Children only in one API", title: "The element itself matches. At least one element below it is reported by only one API version." },
+];
+
+/** Explains the row backgrounds that the changed elements lists of the panes use. */
+function DifferenceLegend(): ReactElement {
+  return (
+    <ul className="split-compare-legend" aria-label="Legend of the changed elements lists">
+      {legendItems.map((item) => (
+        <li key={item.label} title={item.title}>
+          <span className="split-compare-legend-swatch" data-color={item.color} data-striped={item.striped} />
+          <Text variant="small">{item.label}</Text>
+        </li>
+      ))}
+    </ul>
   );
 }
