@@ -103,6 +103,15 @@ export interface VersionCompareOptions {
   /** Shows the entry to open the report generation dialog from the changed elements widget. */
   wantReportGeneration?: boolean;
 
+  /**
+   * Display deleted and modified elements from the target iModel in spatial views through an iTwin.js linked iModel instead
+   * of proxy tile trees, so tools that opt in via `LocateOptions.allowExternalIModels` can locate and pick them.
+   * Pass `VersionCompareManager.wantLinkedIModels` to your `VersionCompareVisualizationManager` to apply it.
+   * @default false
+   * @beta
+   */
+  wantLinkedIModels?: boolean;
+
   /** Whether to show all models in the results, including non-geometric. This will not include private models. */
   wantAllModels?: boolean;
 

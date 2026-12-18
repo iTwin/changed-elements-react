@@ -72,6 +72,8 @@ export class VersionCompareVisualizationManager {
    * @param _unchangedModels Set of unchanged model Ids, used to optimize visualizing change
    * @param _onViewChanged onViewChanged event used to let the visualization manager know whenever there are view attribute changes
    * @param _wantSecondaryModified Whether to show modified elements from the secondary iModel Connection
+   * @param _colorOverrideProvider [optional] Function to provide color overrides for changed elements
+   * @param _wantLinkedIModels [optional] Display the secondary iModel's elements in spatial views through a linked iModel (beta)
    */
   constructor(
     private _targetIModel: IModelConnection,
@@ -82,6 +84,7 @@ export class VersionCompareVisualizationManager {
     private _onViewChanged?: BeEvent<(args: unknown) => void>,
     _wantSecondaryModified?: boolean,
     _colorOverrideProvider?: (visibleInstances: ChangedElementEntry[], hiddenInstances: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void,
+    _wantLinkedIModels?: boolean,
   ) {
     if (_onViewChanged !== undefined) {
       _onViewChanged.addListener(this.onViewChangedHandler);
@@ -93,6 +96,7 @@ export class VersionCompareVisualizationManager {
       wantModified: _wantSecondaryModified,
       emphasized: true,
       colorOverrideProvider: _colorOverrideProvider,
+      wantLinkedIModels: _wantLinkedIModels,
     };
     this._currentHiliteSetProvider = HiliteSetProvider.create({
       imodel: this._viewport.iModel,

@@ -40,7 +40,8 @@ import { Presentation } from "@itwin/presentation-frontend";
 import { ModelsTreeComponent, TreeWidget } from "@itwin/tree-widget-react";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { ChangesRpcInterface, RelationshipClassWithDirection } from "../../../../test-app-backend/src/RPC/ChangesRpcInterface.js";
-import { applyUrlPrefix, localBackendPort, runExperimental, useDirectComparison, useV3Comparison, usingLocalBackend } from "../../environment.js";
+import { LinkedIModelSelectionTool } from "./LinkedIModelSelectionTool.js";
+import { applyUrlPrefix, localBackendPort, runExperimental, useDirectComparison, useLinkedIModels, useV3Comparison, usingLocalBackend } from "../../environment.js";
 import { LoadingScreen } from "../common/LoadingScreen.js";
 import { AppUiVisualizationHandler } from "./AppUi/AppUiVisualizationHandler.js";
 import { UIFramework } from "./AppUi/UiFramework.js";
@@ -205,6 +206,10 @@ export async function initializeITwinJsApp(authorizationClient: AuthorizationCli
     publicPath: "/",
     quantityFormatter: new QuantityFormatter("metric"),
   });
+  if (useLinkedIModels) {
+    // Replaces the default "SelectElement" tool so deleted elements from the linked target iModel can be selected
+    IModelApp.tools.register(LinkedIModelSelectionTool);
+  }
   const rpcParams: BentleyCloudRpcParams = usingLocalBackend
     ? {
       info: { title: "test-app-backend", version: "v1.0" },
@@ -283,6 +288,7 @@ export async function initializeITwinJsApp(authorizationClient: AuthorizationCli
     getAccessToken: () => authorizationClient.getAccessToken(),
     wantReportGeneration: true,
     wantTooltipAugment: true,
+    wantLinkedIModels: useLinkedIModels,
     createVisualizationHandler: (manager) => new AppUiVisualizationHandler(
       manager,
       { frontstageIds: ["MainFrontstageProvider"] },

@@ -65,6 +65,7 @@ export class VersionCompareFrontstageManager {
    *                      need to refresh
    * @param showTargetModified [optional] Show the modified elements on the secondary connection
    * @param colorOverrideProvider [optional] Function to provide color overrides for changed elements, this can be created by using VersionCompareManager.getColorOverrideProvider(), this will wrap the colorOverrideProvider provided to the initialization options for usage by the internal visualization
+   * @param wantLinkedIModels [optional] Display target iModel elements through a linked iModel, see VersionCompareManager.wantLinkedIModels
    */
   public async initializeSingleViewComparison(
     _currentIModel: IModelConnection,
@@ -79,6 +80,7 @@ export class VersionCompareFrontstageManager {
       hiddenEntries: ChangedElementEntry[],
       overrides: FeatureSymbology.Overrides,
     ) => void,
+    wantLinkedIModels?: boolean,
   ) {
     this._changedElementEntries = changedElementEntries;
     const viewport = IModelApp.viewManager.getFirstOpenView();
@@ -96,6 +98,7 @@ export class VersionCompareFrontstageManager {
       onViewChanged,
       showTargetModified,
       colorOverrideProvider,
+      wantLinkedIModels,
     );
     await ModelsCategoryCache.load(_currentIModel, targetIModel, changedElementEntries);
     await this.visualizationManager.attachToViewport(viewport);

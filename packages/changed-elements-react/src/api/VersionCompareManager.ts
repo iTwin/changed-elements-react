@@ -138,6 +138,11 @@ export class VersionCompareManager {
     return this.options.wantReportGeneration ?? false;
   }
 
+  /** @beta */
+  public get wantLinkedIModels(): boolean {
+    return this.options.wantLinkedIModels ?? false;
+  }
+
   /** Triggers when version compare processing is starting. */
   public versionCompareStarting = new BeEvent<() => void>();
 

@@ -84,6 +84,83 @@ describe("VersionCompareTiles Provider", () => {
     expect(provider.secondaryIModelOverrides).toBe(custom);
   });
 
+  it("draws the target iModel through proxy tile trees unless linked iModels are wanted", () => {
+    const link = vi.fn();
+    const view = {
+      is3d: () => true,
+      isSpatialView: () => true,
+      addViewedModel: vi.fn(),
+      categorySelector: { addCategories: vi.fn() },
+      iModelRefs: { link },
+    };
+    new Provider({ ...fakeViewport, view } as never, {} as never, entries, undefined, new Set(["0xm2"]), new Set(["0xc2"]));
+
+    expect(link).not.toHaveBeenCalled();
+    expect(view.addViewedModel).toHaveBeenCalledWith("0xm2");
+  });
+
+  it("links the target iModel to spatial views and mirrors the primary model/category visibility", () => {
+    const viewedModels = new Set(["0xm1"]);
+    const viewedCategories = new Set(["0xc1"]);
+    const linkedRef = {
+      viewedModels: new Set<string>(),
+      viewedCategories: new Set<string>(),
+      featureOverrideProviders: new Set(),
+      invalidateSymbologyOverrides: vi.fn(),
+      parent: { unlink: vi.fn() },
+    };
+    const link = vi.fn((args: { viewedModels: Iterable<string>; viewedCategories: Iterable<string>; }) => {
+      linkedRef.viewedModels = new Set(args.viewedModels);
+      linkedRef.viewedCategories = new Set(args.viewedCategories);
+      return linkedRef;
+    });
+    const view = {
+      is3d: () => true,
+      isSpatialView: () => true,
+      modelSelector: {
+        models: viewedModels,
+        has: (id: string) => viewedModels.has(id),
+        addModels: (ids: Set<string>) => ids.forEach((id) => viewedModels.add(id)),
+      },
+      categorySelector: {
+        categories: viewedCategories,
+        addCategories: (ids: Set<string>) => ids.forEach((id) => viewedCategories.add(id)),
+      },
+      iModelRefs: { link },
+    };
+    let onChanged: (vp: unknown, flags: object) => void = () => { };
+    const vp = {
+      ...fakeViewport,
+      view,
+      onViewportChanged: { addListener: (fn: typeof onChanged) => { onChanged = fn; return () => { }; } },
+      dropFeatureOverrideProvider() { },
+      dropTiledGraphicsProvider() { },
+    };
+    const target = { id: "target" };
+
+    const options = { hideUnchanged: false, hideRemoved: false, hideModified: false, wantLinkedIModels: true };
+    const provider = new Provider(vp as never, target as never, entries, options, new Set(["0xm2", "0xm3"]), new Set(["0xc2"]));
+
+    expect(link).toHaveBeenCalledOnce();
+    expect(link.mock.calls[0][0]).toMatchObject({ iModel: target });
+    expect([...linkedRef.viewedModels]).toEqual(["0xm2", "0xm3"]);
+    expect([...linkedRef.viewedCategories]).toEqual(["0xc1", "0xc2"]);
+    expect(linkedRef.featureOverrideProviders.size).toBe(1);
+
+    // Hiding a model/category in the primary view hides it in the linked iModel too
+    viewedModels.delete("0xm3");
+    viewedCategories.delete("0xc2");
+    onChanged(vp, { viewedModels: true, viewedCategories: true });
+    expect([...linkedRef.viewedModels]).toEqual(["0xm2"]);
+    expect([...linkedRef.viewedCategories]).toEqual(["0xc1"]);
+
+    provider.updateOptions(undefined);
+    expect(linkedRef.invalidateSymbologyOverrides).toHaveBeenCalled();
+
+    provider.dispose();
+    expect(linkedRef.parent.unlink).toHaveBeenCalledWith(linkedRef);
+  });
+
   it("snapshots visibleChangedElems on assignment so later edits to the source array have no effect", () => {
     const provider = makeProvider();
     const source = [...entries];
