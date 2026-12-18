@@ -2,8 +2,9 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
-import { DbOpcode } from "@itwin/core-bentley";
-import { FeatureSymbology } from "@itwin/core-frontend";
+import { DbOpcode, ObservableMap } from "@itwin/core-bentley";
+import { DisplayStyleSettings, SubCategoryOverride } from "@itwin/core-common";
+import { FeatureSymbology, PerModelCategoryVisibility } from "@itwin/core-frontend";
 import { describe, expect, it, vi } from "vitest";
 
 import { Provider } from "../api/VersionCompareTiles.js";
@@ -82,6 +83,148 @@ describe("VersionCompareTiles Provider", () => {
     const custom = new FeatureSymbology.Overrides();
     provider.secondaryIModelOverrides = custom;
     expect(provider.secondaryIModelOverrides).toBe(custom);
+  });
+
+  it("draws only the visible changed elements from the secondary iModel", () => {
+    const provider = makeProvider();
+
+    // Deleted and modified elements are drawn together; neither replaces the other
+    const both = provider.secondaryIModelOverrides;
+    expect(both.isAlwaysDrawnExclusive).toBe(true);
+    expect(both.alwaysDrawn.hasId("0x3")).toBe(true);
+    expect(both.alwaysDrawn.hasId("0x2")).toBe(true);
+
+    // With removed and modified elements hidden, nothing from the secondary iModel is drawn
+    provider.viewport = fakeViewport;
+    provider.updateOptions({ wantModified: false, hideUnchanged: false, hideRemoved: true, hideModified: false });
+    provider.viewport = undefined;
+    const none = provider.secondaryIModelOverrides;
+    expect(none.isAlwaysDrawnExclusive).toBe(true);
+    expect(none.alwaysDrawn.isEmpty).toBe(true);
+  });
+
+  it("draws the target iModel through proxy tile trees unless linked iModels are wanted", () => {
+    const link = vi.fn();
+    const view = {
+      is3d: () => true,
+      isSpatialView: () => true,
+      addViewedModel: vi.fn(),
+      categorySelector: { addCategories: vi.fn() },
+      iModelRefs: { link },
+    };
+    new Provider({ ...fakeViewport, view } as never, {} as never, entries, undefined, new Set(["0xm2"]), new Set(["0xc2"]));
+
+    expect(link).not.toHaveBeenCalled();
+    expect(view.addViewedModel).toHaveBeenCalledWith("0xm2");
+  });
+
+  it("links the target iModel to spatial views and mirrors the primary model/category visibility", () => {
+    const viewedModels = new Set(["0xm1"]);
+    const viewedCategories = new Set(["0xc1"]);
+    type PerModelEntry = { modelId: string; categoryId: string; visible: boolean; };
+    const primaryPerModel: PerModelEntry[] = [{ modelId: "0xm2", categoryId: "0xc1", visible: false }];
+    const linkedPerModel = {
+      entries: [] as PerModelEntry[],
+      clearOverrides: vi.fn(() => { linkedPerModel.entries = []; }),
+      setOverride: (modelId: string, categoryId: string, override: PerModelCategoryVisibility.Override) => {
+        linkedPerModel.entries.push({ modelId, categoryId, visible: override === PerModelCategoryVisibility.Override.Show });
+      },
+      [Symbol.iterator]: () => linkedPerModel.entries[Symbol.iterator](),
+    };
+    const hidden = SubCategoryOverride.fromJSON({ invisible: true });
+    const style = { settings: new DisplayStyleSettings({}) };
+    style.settings.subCategoryOverrides.set("0xs1", hidden);
+    const linkedSubCategories = new ObservableMap([["0xs9", hidden]]);
+    const linkedRef = {
+      viewedModels: new Set<string>(),
+      viewedCategories: new Set<string>(),
+      perModelCategoryVisibility: linkedPerModel,
+      subCategoryOverrides: linkedSubCategories,
+      featureOverrideProviders: new Set(),
+      invalidateSymbologyOverrides: vi.fn(),
+      parent: { unlink: vi.fn() },
+    };
+    const link = vi.fn((args: { viewedModels: Iterable<string>; viewedCategories: Iterable<string>; }) => {
+      linkedRef.viewedModels = new Set(args.viewedModels);
+      linkedRef.viewedCategories = new Set(args.viewedCategories);
+      return linkedRef;
+    });
+    const view = {
+      is3d: () => true,
+      isSpatialView: () => true,
+      modelSelector: {
+        models: viewedModels,
+        has: (id: string) => viewedModels.has(id),
+        addModels: (ids: Set<string>) => ids.forEach((id) => viewedModels.add(id)),
+      },
+      categorySelector: {
+        categories: viewedCategories,
+        addCategories: (ids: Set<string>) => ids.forEach((id) => viewedCategories.add(id)),
+      },
+      iModelRefs: { link },
+      displayStyle: style,
+    };
+    let onChanged: (vp: unknown, flags: object) => void = () => { };
+    const vp = {
+      ...fakeViewport,
+      view,
+      onViewportChanged: { addListener: (fn: typeof onChanged) => { onChanged = fn; return () => { }; } },
+      primaryIModelRef: { perModelCategoryVisibility: { [Symbol.iterator]: () => primaryPerModel[Symbol.iterator]() } },
+      dropFeatureOverrideProvider() { },
+      dropTiledGraphicsProvider() { },
+    };
+    const target = { id: "target" };
+
+    const options = { hideUnchanged: false, hideRemoved: false, hideModified: false, wantLinkedIModels: true };
+    const provider = new Provider(vp as never, target as never, entries, options, new Set(["0xm2", "0xm3"]), new Set(["0xc2"]));
+
+    expect(link).toHaveBeenCalledOnce();
+    expect(link.mock.calls[0][0]).toMatchObject({ iModel: target });
+    expect([...linkedRef.viewedModels]).toEqual(["0xm2", "0xm3"]);
+    expect([...linkedRef.viewedCategories]).toEqual(["0xc1", "0xc2"]);
+    expect(linkedRef.featureOverrideProviders.size).toBe(1);
+
+    // Hiding a model/category in the primary view hides it in the linked iModel too
+    viewedModels.delete("0xm3");
+    viewedCategories.delete("0xc2");
+    onChanged(vp, { viewedModels: true, viewedCategories: true });
+    expect([...linkedRef.viewedModels]).toEqual(["0xm2"]);
+    expect([...linkedRef.viewedCategories]).toEqual(["0xc1"]);
+
+    // Per-model category visibility is copied on link and kept in sync, without rewriting unchanged overrides
+    expect(linkedPerModel.entries).toEqual(primaryPerModel);
+    primaryPerModel.push({ modelId: "0xm3", categoryId: "0xc2", visible: true });
+    onChanged(vp, { viewedCategoriesPerModel: true });
+    expect(linkedPerModel.entries).toEqual(primaryPerModel);
+    linkedPerModel.clearOverrides.mockClear();
+    onChanged(vp, { viewedCategoriesPerModel: true });
+    expect(linkedPerModel.clearOverrides).not.toHaveBeenCalled();
+
+    // Subcategory overrides are copied on link (dropping stale ones), then each change is forwarded
+    expect([...linkedSubCategories]).toEqual([["0xs1", hidden]]);
+    style.settings.subCategoryOverrides.delete("0xs1");
+    style.settings.subCategoryOverrides.set("0xs2", hidden);
+    expect([...linkedSubCategories]).toEqual([["0xs2", hidden]]);
+    const setAll = vi.spyOn(linkedSubCategories, "setAll");
+    onChanged(vp, { displayStyle: true });
+    expect(setAll).not.toHaveBeenCalled();
+
+    // Replacing the display style copies the new style's overrides and stops following the old one
+    const oldSettings = style.settings;
+    style.settings = new DisplayStyleSettings({});
+    style.settings.subCategoryOverrides.set("0xs3", hidden);
+    onChanged(vp, { displayStyle: true });
+    expect([...linkedSubCategories]).toEqual([["0xs3", hidden]]);
+    oldSettings.subCategoryOverrides.set("0xs4", hidden);
+    expect(linkedSubCategories.has("0xs4")).toBe(false);
+
+    provider.updateOptions(undefined);
+    expect(linkedRef.invalidateSymbologyOverrides).toHaveBeenCalled();
+
+    provider.dispose();
+    expect(linkedRef.parent.unlink).toHaveBeenCalledWith(linkedRef);
+    style.settings.subCategoryOverrides.set("0xs5", hidden);
+    expect(linkedSubCategories.has("0xs5")).toBe(false);
   });
 
   it("snapshots visibleChangedElems on assignment so later edits to the source array have no effect", () => {

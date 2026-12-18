@@ -60,7 +60,7 @@ export class SpatialModelTileTrees {
     }
   }
   protected createTileTreeReference(model: GeometricModel3dState): TileTreeReference | undefined {
-    return model.createTileTreeReference(this._view);
+    return model.createTileTreeReference(this._view.iModelRefs.primary);
   }
   protected get _iModel(): IModelConnection {
     return this._view.iModel;

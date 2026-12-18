@@ -2,16 +2,18 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
-import { BeEvent, DbOpcode, type Id64String } from "@itwin/core-bentley";
+import { BeEvent, DbOpcode, Id64, type Id64Arg, type Id64String } from "@itwin/core-bentley";
 import { ColorDef, EmphasizeElementsProps, Placement3d, RgbColor, type ElementProps, type GeometricElement3dProps } from "@itwin/core-common";
 import {
-  EmphasizeElements, FeatureSymbology, GeometricModelState, IModelApp, IModelConnection, MarginPercent, ScreenViewport, SpatialViewState, ViewState3d } from "@itwin/core-frontend";
+  EmphasizeElements, FeatureSymbology, GeometricModelState, IModelApp, IModelConnection, MarginPercent, ScreenViewport, SpatialViewState, ViewState3d,
+  type Viewport } from "@itwin/core-frontend";
 import { Range3d, Transform } from "@itwin/core-geometry";
 import { KeySet } from "@itwin/presentation-common";
 import { HiliteSetProvider } from "@itwin/presentation-frontend";
 
 import type { ChangedElementEntry } from "./ChangedElementEntryCache.js";
 import { VersionCompareUtils, VersionCompareVerboseMessages } from "./VerboseMessages.js";
+import { VersionCompare } from "./VersionCompare.js";
 import {
   cacheVersionComparisonDisplayProvider, disableVersionComparisonDisplay, enableVersionComparisonDisplay,
   getVersionComparisonAlwaysDrawn, getVersionComparisonNeverDrawn,
@@ -72,6 +74,9 @@ export class VersionCompareVisualizationManager {
    * @param _unchangedModels Set of unchanged model Ids, used to optimize visualizing change
    * @param _onViewChanged onViewChanged event used to let the visualization manager know whenever there are view attribute changes
    * @param _wantSecondaryModified Whether to show modified elements from the secondary iModel Connection
+   * @param _colorOverrideProvider [optional] Function to provide color overrides for changed elements
+   * @param _wantLinkedIModels [optional] Display the secondary iModel's elements in spatial views through a linked iModel (beta).
+   *                           Defaults to the `wantLinkedIModels` option given to `VersionCompare.initialize`.
    */
   constructor(
     private _targetIModel: IModelConnection,
@@ -82,6 +87,7 @@ export class VersionCompareVisualizationManager {
     private _onViewChanged?: BeEvent<(args: unknown) => void>,
     _wantSecondaryModified?: boolean,
     _colorOverrideProvider?: (visibleInstances: ChangedElementEntry[], hiddenInstances: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void,
+    _wantLinkedIModels?: boolean,
   ) {
     if (_onViewChanged !== undefined) {
       _onViewChanged.addListener(this.onViewChangedHandler);
@@ -93,6 +99,7 @@ export class VersionCompareVisualizationManager {
       wantModified: _wantSecondaryModified,
       emphasized: true,
       colorOverrideProvider: _colorOverrideProvider,
+      wantLinkedIModels: _wantLinkedIModels ?? VersionCompare.manager?.wantLinkedIModels,
     };
     this._currentHiliteSetProvider = HiliteSetProvider.create({
       imodel: this._viewport.iModel,
@@ -169,7 +176,7 @@ export class VersionCompareVisualizationManager {
     }
 
     // Revert models to what they were when comparison started
-    await this._viewport.addViewedModels(this._modelsAtStart);
+    await addViewedModels(this._viewport, this._modelsAtStart);
   }
 
   /** React to refreshing widgets. This is triggered by saved views and other widgets. Make sure we always maintain coloring */
@@ -200,7 +207,7 @@ export class VersionCompareVisualizationManager {
 
     // Turn on model being inspected
     if (turnOn) {
-      await vp.addViewedModels(modelId);
+      await addViewedModels(vp, modelId);
     }
 
     // Zoom to the range of the model
@@ -222,7 +229,7 @@ export class VersionCompareVisualizationManager {
   /** Turn on changed models */
   public async showChangedModels() {
     if (this.displayOptions.changedModels) {
-      await this._viewport.addViewedModels(this.displayOptions.changedModels);
+      await addViewedModels(this._viewport, this.displayOptions.changedModels);
       this._viewport.invalidateScene();
     }
   }
@@ -246,7 +253,7 @@ export class VersionCompareVisualizationManager {
       return this._anyDeletedElementVisible(modelEntries);
     }
 
-    return this._viewport.viewsModel(id);
+    return this._viewport.view.viewsModel(id);
   }
 
   /** Get entries with the given model Id */
@@ -291,10 +298,11 @@ export class VersionCompareVisualizationManager {
   public async toggleModel(id: string) {
     await this._toggleDeletedModelElements(id);
 
-    if (this._viewport.viewsModel(id)) {
-      this._viewport.changeModelDisplay(id, false);
-    } else {
-      await this._viewport.addViewedModels(id);
+    const ref = this._viewport.primaryIModelRef;
+    if (!this._viewport.view.viewsModel(id)) {
+      await addViewedModels(this._viewport, id);
+    } else if (ref.isSpatial()) {
+      ref.viewedModels.delete(id);
     }
 
     this._viewport.invalidateScene();
@@ -391,7 +399,7 @@ export class VersionCompareVisualizationManager {
 
   private _getNeverDrawn() {
     const vp = IModelApp.viewManager.getFirstOpenView();
-    if (!vp || !vp.neverDrawn) {
+    if (!vp) {
       return new Set<Id64String>([]);
     }
 
@@ -400,7 +408,7 @@ export class VersionCompareVisualizationManager {
 
   private _getExclusiveAlwaysDrawn() {
     const vp = IModelApp.viewManager.getFirstOpenView();
-    if (!vp || !vp.alwaysDrawn) {
+    if (!vp) {
       return new Set<Id64String>([]);
     }
 
@@ -409,10 +417,10 @@ export class VersionCompareVisualizationManager {
 
   private _getViewportNeverDrawn(): Set<string> {
     const vp = IModelApp.viewManager.getFirstOpenView();
-    if (!vp || !vp.neverDrawn) {
+    if (!vp) {
       return new Set<Id64String>([]);
     }
-    return vp.neverDrawn;
+    return vp.primaryIModelRef.neverDrawnElements;
   }
 
   /** Get never drawn list of elements that relate only to comparison */
@@ -866,4 +874,12 @@ export class VersionCompareVisualizationManager {
     }
     return allEntries;
   };
+}
+
+/** Adds models to a spatial viewport and waits for them to load; does nothing in 2d views. */
+async function addViewedModels(vp: Viewport, models: Id64Arg): Promise<void> {
+  const ref = vp.primaryIModelRef;
+  if (ref.isSpatial()) {
+    await ref.addAndLoadViewedModels(Id64.iterable(models));
+  }
 }

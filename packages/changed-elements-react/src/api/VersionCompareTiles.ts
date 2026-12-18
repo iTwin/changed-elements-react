@@ -3,11 +3,11 @@
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
 import { BeEvent, DbOpcode, Id64, type Id64Arg, type Id64Set, type Id64String } from "@itwin/core-bentley";
-import { FeatureAppearance, RgbColor, type EmphasizeElementsProps, type RgbColorProps } from "@itwin/core-common";
+import { FeatureAppearance, RgbColor, type DisplayStyleSettings, type EmphasizeElementsProps, type RgbColorProps } from "@itwin/core-common";
 import {
-  ChangeFlags, FeatureSymbology, IModelConnection, PerModelCategoryVisibility, SpatialModelState,
-  SpatialViewState, TileTreeReference, Viewport, ViewState2d, type FeatureOverrideProvider,
-  type TiledGraphicsProvider
+  ChangeFlags, FeatureSymbology, IModelConnection, PerModelCategoryVisibility, TileTreeReference, Viewport, ViewState2d,
+  type FeatureOverrideProvider, type IModelDisplayReferenceFeatureOverrideProvider, type SpatialIModelDisplayReference,
+  type SpatialModelState, type SpatialViewState, type TiledGraphicsProvider
 } from "@itwin/core-frontend";
 
 import type { ChangedElementEntry } from "./ChangedElementEntryCache.js";
@@ -46,6 +46,13 @@ export interface VersionDisplayOptions {
   hiddenDeletedElements?: Set<string>;
   emphasized?: boolean;
   colorOverrideProvider?: (visibleInstances: ChangedElementEntry[], hiddenInstances: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void;
+  /**
+   * Display the target iModel's elements in spatial views through an iTwin.js linked iModel instead of proxy tile trees,
+   * which lets tools that opt in via `LocateOptions.allowExternalIModels` locate and pick them.
+   * Read when the display is enabled; changing it afterwards has no effect until the display is enabled again.
+   * @beta
+   */
+  wantLinkedIModels?: boolean;
 }
 
 class Trees extends SpatialModelTileTrees {
@@ -80,7 +87,7 @@ class Trees extends SpatialModelTileTrees {
   protected override createTileTreeReference(model: SpatialModelState): TileTreeReference | undefined {
     if (!this._models || this._models.has(model.id)) {
       return new Reference(
-        model.createTileTreeReference(this._provider.viewport.view),
+        model.createTileTreeReference(this._provider.viewport.view.iModelRefs.primary),
         this._provider,
       );
     }
@@ -98,8 +105,12 @@ export interface ProviderProps {
 }
 
 /**
- * Added to a Viewport to supply graphics from the secondary IModelConnection (e.g. the target iModel being compared against).
- * We do this to be able to show removed elements that are not available in the current iModel, and get tiles from the other IModelConnection for them.
+ * Added to a Viewport to display elements from the secondary IModelConnection (e.g. the target iModel being compared against).
+ * We do this to be able to show removed elements that are not available in the current iModel.
+ * By default, the secondary iModel's tiles are drawn through proxy TileTreeReferences, which cannot be located or picked.
+ * With `VersionDisplayOptions.wantLinkedIModels`, spatial views instead link the secondary iModel to the view (core's linked
+ * iModels), so its elements can be located by tools that opt in via `LocateOptions.allowExternalIModels`. 2d views do not
+ * support linked iModels and always use the proxy tile tree.
  *
  * Notes about Hiding/Isolating/Emphasizing elements:
  * There are the "internal" neverDrawn/alwaysDrawn/exclusive properties (seen in the member variables below)
@@ -114,6 +125,13 @@ export interface ProviderProps {
 export class Provider
   implements TiledGraphicsProvider, FeatureOverrideProvider {
   private readonly _trees: SpatialModelTileTrees | undefined;
+  private _linkedRef: SpatialIModelDisplayReference | undefined;
+  /** The display style settings whose subcategory overrides are being forwarded to the linked reference. */
+  private _watchedStyle: DisplayStyleSettings | undefined;
+  private _stopWatchingStyle: (() => void) | undefined;
+  private readonly _linkedRefOverrides: IModelDisplayReferenceFeatureOverrideProvider = {
+    addFeatureOverrides: (overrides) => { this.initOverrides(overrides); },
+  };
   private _treeRef2d: Reference | undefined;
   public readonly iModel: IModelConnection;
   /** Rebuilt lazily on first read after any invalidation, so back-to-back option/entry changes cost one build. */
@@ -147,7 +165,7 @@ export class Provider
         case DbOpcode.Delete: this._deletedElems.push(elem); break;
       }
     }
-    this._secondaryIModelOverrides = undefined;
+    this.invalidateSecondaryOverrides();
   }
   public hiddenChangedElems: ChangedElementEntry[];
   public readonly viewport: Viewport;
@@ -166,8 +184,8 @@ export class Provider
     iModel: IModelConnection,
     elems: ChangedElementEntry[],
     options?: VersionDisplayOptions,
-    targetIModelModels?: Set<string>,
-    targetIModelCategories?: Set<string>,
+    private readonly _targetModels?: Set<string>,
+    private readonly _targetCategories?: Set<string>,
     hiddenElems?: ChangedElementEntry[],
     private _colorOverrideProvider?: (visibleEntries: ChangedElementEntry[], hiddenEntries: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void,
   ) {
@@ -178,18 +196,21 @@ export class Provider
     this._options = options;
 
     if (vp.view.is3d()) {
-      this._trees = new Trees(this, targetIModelModels, targetIModelCategories);
+      if (options?.wantLinkedIModels) {
+        this.linkTargetIModel();
+      } else {
+        this._trees = new Trees(this, _targetModels, _targetCategories);
+      }
     } else {
       const viewState = vp.view.clone(iModel) as ViewState2d;
       const model = viewState.getViewedModel();
       if (undefined !== model) {
         this._treeRef2d = new Reference(
-          model.createTileTreeReference(viewState),
+          model.createTileTreeReference(viewState.iModelRefs.primary),
           this,
         );
       }
     }
-    this._secondaryIModelOverrides = undefined;
 
     this._removals.push(
       vp.onViewportChanged.addListener((_vp, flags) => this.handleViewportChanged(flags)),
@@ -233,7 +254,7 @@ export class Provider
    */
   public updateOptions(options?: VersionDisplayOptions) {
     this._options = options;
-    this._secondaryIModelOverrides = undefined;
+    this.invalidateSecondaryOverrides();
 
     if (
       this._options &&
@@ -278,7 +299,7 @@ export class Provider
   public setTransparency(current: number, target: number) {
     this._currentTransparency = current;
     this._targetTransparency = target;
-    this._secondaryIModelOverrides = undefined;
+    this.invalidateSecondaryOverrides();
     this.viewport.invalidateScene();
     this.viewport.setFeatureOverrideProviderChanged();
     refreshEvent.raiseEvent();
@@ -297,6 +318,113 @@ export class Provider
     this.viewport.dropFeatureOverrideProvider(this);
     this.viewport.isFadeOutActive = false;
     this.viewport.dropTiledGraphicsProvider(this);
+    this.unlinkTargetIModel();
+  }
+
+  private invalidateSecondaryOverrides(): void {
+    this._secondaryIModelOverrides = undefined;
+    // Viewport.setFeatureOverrideProviderChanged only invalidates the primary iModel reference
+    this._linkedRef?.invalidateSymbologyOverrides();
+  }
+
+  /** Links the secondary iModel to the spatial view, showing the target models and categories that the view shows. */
+  private linkTargetIModel(): void {
+    const view = this.viewport.view;
+    if (!view.isSpatialView()) {
+      return;
+    }
+
+    // Add the target models/categories to the primary selectors so toggling them in the view also toggles them in the link
+    if (this._targetModels) {
+      view.modelSelector.addModels(this._targetModels);
+    }
+    if (this._targetCategories) {
+      view.categorySelector.addCategories(this._targetCategories);
+    }
+
+    this._linkedRef = view.iModelRefs.link({
+      iModel: this.iModel,
+      viewedModels: this.getViewedTargetModels(view),
+      viewedCategories: view.categorySelector.categories,
+    });
+    this._linkedRef.featureOverrideProviders.add(this._linkedRefOverrides);
+    this.syncLinkedPerModelCategoryVisibility();
+    this.watchSubCategoryOverrides();
+  }
+
+  private unlinkTargetIModel(): void {
+    this._stopWatchingStyle?.();
+    this._stopWatchingStyle = undefined;
+    this._watchedStyle = undefined;
+    this._linkedRef?.parent.unlink(this._linkedRef);
+    this._linkedRef = undefined;
+  }
+
+  private getViewedTargetModels(view: SpatialViewState): string[] {
+    return [...(this._targetModels ?? view.modelSelector.models)].filter((id) => view.modelSelector.has(id));
+  }
+
+  /** Mirrors the primary view's model/category visibility onto the linked secondary iModel. */
+  private syncLinkedSelectors(): void {
+    const view = this.viewport.view;
+    if (!this._linkedRef || !view.isSpatialView()) {
+      return;
+    }
+
+    setSetContents(this._linkedRef.viewedModels, this.getViewedTargetModels(view));
+    setSetContents(this._linkedRef.viewedCategories, view.categorySelector.categories);
+  }
+
+  /** Mirrors the viewport's per-model category visibility onto the linked secondary iModel, which keeps its own. */
+  private syncLinkedPerModelCategoryVisibility(): void {
+    if (!this._linkedRef) {
+      return;
+    }
+
+    const toKey = (entry: { modelId: string; categoryId: string; visible: boolean; }) =>
+      `${entry.modelId}/${entry.categoryId}/${entry.visible}`;
+    const primary = this.viewport.primaryIModelRef.perModelCategoryVisibility;
+    const wanted = new Set([...primary].map(toKey));
+    const linked = this._linkedRef.perModelCategoryVisibility;
+    const current = [...linked].map(toKey);
+    // Changing the linked overrides raises viewedCategoriesPerModel again, so only write when they differ
+    if (current.length === wanted.size && current.every((key) => wanted.has(key))) {
+      return;
+    }
+
+    linked.clearOverrides();
+    for (const { modelId, categoryId, visible } of primary) {
+      linked.setOverride(
+        modelId,
+        categoryId,
+        visible ? PerModelCategoryVisibility.Override.Show : PerModelCategoryVisibility.Override.Hide,
+      );
+    }
+  }
+
+  /**
+   * Forwards the view's subcategory overrides (e.g. hidden subcategories) to the linked secondary iModel, which keeps its own.
+   * Copies them when linking or when the display style is replaced, then forwards each change. Subcategory ids are shared
+   * by both versions of the iModel.
+   */
+  private watchSubCategoryOverrides(): void {
+    const settings = this.viewport.view.displayStyle.settings;
+    if (!this._linkedRef || settings === this._watchedStyle) {
+      return;
+    }
+
+    this._stopWatchingStyle?.();
+    this._watchedStyle = settings;
+    const linked = this._linkedRef.subCategoryOverrides;
+    linked.clear();
+    linked.setAll(settings.subCategoryOverrides);
+    this._stopWatchingStyle = settings.onSubCategoryOverridesChanged.addListener((id, ovr) => {
+      if (ovr) {
+        linked.set(id, ovr);
+      } else {
+        linked.delete(id);
+      }
+    });
   }
 
   /**
@@ -320,7 +448,11 @@ export class Provider
       }
 
       // Show deleted categories in viewport
-      vp.changeCategoryDisplay(data.deletedCategories, true, true);
+      vp.primaryIModelRef.changeCategoryDisplay({
+        categories: data.deletedCategories,
+        display: true,
+        enableAllSubCategories: true,
+      });
 
       return new Provider(
         vp,
@@ -460,13 +592,13 @@ export class Provider
     elementIds: Set<string>,
     color: RgbColorProps,
   ) => {
+    // Add to the exclusive set started by initOverrides, so deleted and modified elements can both be drawn.
     // If the user has isolated elements, only draw the secondary iModel elements that are part of the always drawn set
-    if (this._exclusive && this._internalAlwaysDrawn.size !== 0) {
-      const deletedAlwaysDrawn = [...elementIds].filter((elemId: string) => this._internalAlwaysDrawn.has(elemId));
-      ovrs.setAlwaysDrawnSet(new Set(deletedAlwaysDrawn), true, false);
-    } else {
-      // Draw all deleted elements
-      ovrs.setAlwaysDrawnSet(elementIds, true, false); // really "only-drawn" - only draw our deleted elements - unless their subcategory is turned off.
+    const isolating = this._exclusive && this._internalAlwaysDrawn.size !== 0;
+    for (const elementId of elementIds) {
+      if (!isolating || this._internalAlwaysDrawn.has(elementId)) {
+        ovrs.setAlwaysDrawn(elementId);
+      }
     }
 
     const appearance = FeatureAppearance.fromJSON({
@@ -495,16 +627,17 @@ export class Provider
     }
   };
 
-  /** The overrides applied to the tiles from the *secondary* IModelConnection, to draw only deleted elements. */
-  private initOverrides(): FeatureSymbology.Overrides {
-    const ovrs = new FeatureSymbology.Overrides(this.viewport);
+  /** The overrides applied to the *secondary* IModelConnection, to draw only deleted (and optionally modified) elements. */
+  private initOverrides(ovrs = new FeatureSymbology.Overrides(this.viewport)): FeatureSymbology.Overrides {
     const neverDrawn =
       this._options && this._options.neverDrawn
         ? this._options.neverDrawn
         : new Set<string>([]);
 
     ovrs.neverDrawn.clear();
-    ovrs.alwaysDrawn.clear();
+    // Draw only the changed elements added below ("only-drawn", unless their subcategory is turned off): with nothing
+    // added, e.g. when removed and modified elements are both hidden, no secondary iModel geometry is drawn
+    ovrs.setAlwaysDrawnSet(new Set<string>(), true, false);
 
     const hiddenDeletedElements =
       this._options?.hiddenDeletedElements ?? new Set<string>();
@@ -545,18 +678,40 @@ export class Provider
    * @param flags ChangeFlags
    */
   private handleViewportChanged(flags: ChangeFlags): void {
-    if (flags.viewState && !this.viewport.view.isSpatialView()) {
-      // Switched to a 2d view. Terminate version comparison.
-      this.dispose();
-      return;
+    if (flags.viewState) {
+      if (!this.viewport.view.isSpatialView()) {
+        // Switched to a 2d view. Terminate version comparison.
+        this.dispose();
+        return;
+      }
+
+      // Links belong to the ViewState and are not carried over to a new one
+      if (this._linkedRef && this._linkedRef.parent !== this.viewport.view.iModelRefs) {
+        this.unlinkTargetIModel();
+        this.linkTargetIModel();
+      }
     }
 
     if (flags.areFeatureOverridesDirty) {
-      this._secondaryIModelOverrides = undefined;
+      this.invalidateSecondaryOverrides();
       this.viewport.invalidateScene();
     }
 
-    if (flags.viewedModels) {
+    // The linked reference loads its own viewed models
+    if (flags.viewedModels || flags.viewedCategories) {
+      this.syncLinkedSelectors();
+    }
+
+    if (flags.viewedCategoriesPerModel) {
+      this.syncLinkedPerModelCategoryVisibility();
+    }
+
+    // Raised (among others) when the display style is replaced
+    if (flags.displayStyle) {
+      this.watchSubCategoryOverrides();
+    }
+
+    if (flags.viewedModels && !this._linkedRef) {
       if (this._trees) {
         this._trees.markDirty();
       }
@@ -613,7 +768,7 @@ export class Provider
   private _setNeverDrawn(vp: Viewport, ids: Id64Arg): void {
     const allIds = this.updateIdSet(ids, this._internalNeverDrawn);
     if (allIds) {
-      vp.setNeverDrawn(allIds);
+      setSetContents(vp.primaryIModelRef.neverDrawnElements, allIds);
     }
   }
 
@@ -625,7 +780,8 @@ export class Provider
   private _setAlwaysDrawn(vp: Viewport, ids: Id64Arg): void {
     const allIds = this.updateIdSet(ids, this._internalAlwaysDrawn);
     if (allIds) {
-      vp.setAlwaysDrawn(allIds, this._exclusive);
+      setSetContents(vp.primaryIModelRef.alwaysDrawnElements, allIds);
+      vp.primaryIModelRef.isAlwaysDrawnExclusive = this._exclusive;
     }
   }
 
@@ -759,20 +915,14 @@ export class Provider
     this._internalAlwaysDrawn = new Set<Id64String>();
     this._exclusive = false;
 
-    this.viewport.clearAlwaysDrawn();
-    this.viewport.clearNeverDrawn();
+    clearAlwaysAndNeverDrawn(this.viewport);
 
     this.updateOptions(this._options);
   }
 
   /** Get never drawn without the internal never drawn */
   public getNeverDrawn(): Set<string> {
-    const neverDrawn = this.viewport.neverDrawn;
-    if (!neverDrawn) {
-      return new Set<string>();
-    }
-
-    const array = [...neverDrawn].filter((id: string) => !this._internalNeverDrawn.has(id));
+    const array = [...this.viewport.primaryIModelRef.neverDrawnElements].filter((id: string) => !this._internalNeverDrawn.has(id));
     return new Set(array);
   }
 
@@ -819,7 +969,29 @@ export class Provider
   }
 }
 
-/** A proxy reference to a TileTreeReference originating from the secondary IModelConnection. */
+/** Replaces the contents of `target` with `ids`, touching only the differences so an unchanged set raises no events. */
+function clearAlwaysAndNeverDrawn(vp: Viewport): void {
+  const ref = vp.primaryIModelRef;
+  ref.alwaysDrawnElements.clear();
+  ref.isAlwaysDrawnExclusive = false;
+  ref.neverDrawnElements.clear();
+}
+
+function setSetContents(target: Set<string>, ids: Iterable<string>): void {
+  const wanted = new Set(ids);
+  for (const id of [...target]) {
+    if (!wanted.has(id)) {
+      target.delete(id);
+    }
+  }
+  for (const id of wanted) {
+    if (!target.has(id)) {
+      target.add(id);
+    }
+  }
+}
+
+/** A proxy reference to a 2d TileTreeReference originating from the secondary IModelConnection. */
 class Reference extends TileTreeReference {
   private readonly _ref: TileTreeReference;
   private readonly _provider: Provider;
@@ -886,7 +1058,7 @@ export async function enableVersionComparisonDisplay(
   if (provider && cachedPerModelCategoryProps) {
     cachedPerModelCategoryProps.forEach(
       (prop: PerModelCategoryVisibilityProps) => {
-        vp.perModelCategoryVisibility.setOverride(
+        vp.primaryIModelRef.perModelCategoryVisibility.setOverride(
           prop.modelId,
           prop.categoryId,
           prop.visible
@@ -911,8 +1083,7 @@ export async function disableVersionComparisonDisplay(vp: Viewport): Promise<voi
     cachedPerModelCategoryProps = undefined;
     existing.dispose();
     // BF: #173681: Clear the always/never drawn
-    vp.clearAlwaysDrawn();
-    vp.clearNeverDrawn();
+    clearAlwaysAndNeverDrawn(vp);
   }
 }
 
@@ -948,7 +1119,7 @@ export function cacheVersionComparisonDisplayProvider(vp: Viewport): void {
   ) {
     cachedProviderProps = existing.toJSON();
     cachedPerModelCategoryProps = [];
-    for (const override of vp.perModelCategoryVisibility) {
+    for (const override of vp.primaryIModelRef.perModelCategoryVisibility) {
       cachedPerModelCategoryProps.push({
         modelId: override.modelId,
         categoryId: override.categoryId,
