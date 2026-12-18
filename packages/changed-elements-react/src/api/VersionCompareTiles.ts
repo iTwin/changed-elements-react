@@ -345,6 +345,7 @@ export class Provider
       viewedCategories: view.categorySelector.categories,
     });
     this._linkedRef.featureOverrideProviders.add(this._linkedRefOverrides);
+    this.syncLinkedPerModelCategoryVisibility();
   }
 
   private unlinkTargetIModel(): void {
@@ -365,6 +366,32 @@ export class Provider
 
     setSetContents(this._linkedRef.viewedModels, this.getViewedTargetModels(view));
     setSetContents(this._linkedRef.viewedCategories, view.categorySelector.categories);
+  }
+
+  /** Mirrors the viewport's per-model category visibility onto the linked secondary iModel, which keeps its own. */
+  private syncLinkedPerModelCategoryVisibility(): void {
+    if (!this._linkedRef) {
+      return;
+    }
+
+    const toKey = (entry: { modelId: string; categoryId: string; visible: boolean; }) =>
+      `${entry.modelId}/${entry.categoryId}/${entry.visible}`;
+    const wanted = new Set([...this.viewport.perModelCategoryVisibility].map(toKey));
+    const linked = this._linkedRef.perModelCategoryVisibility;
+    const current = [...linked].map(toKey);
+    // Changing the linked overrides raises viewedCategoriesPerModel again, so only write when they differ
+    if (current.length === wanted.size && current.every((key) => wanted.has(key))) {
+      return;
+    }
+
+    linked.clearOverrides();
+    for (const { modelId, categoryId, visible } of this.viewport.perModelCategoryVisibility) {
+      linked.setOverride(
+        modelId,
+        categoryId,
+        visible ? PerModelCategoryVisibility.Override.Show : PerModelCategoryVisibility.Override.Hide,
+      );
+    }
   }
 
   /**
@@ -528,13 +555,13 @@ export class Provider
     elementIds: Set<string>,
     color: RgbColorProps,
   ) => {
+    // Add to the exclusive set started by initOverrides, so deleted and modified elements can both be drawn.
     // If the user has isolated elements, only draw the secondary iModel elements that are part of the always drawn set
-    if (this._exclusive && this._internalAlwaysDrawn.size !== 0) {
-      const deletedAlwaysDrawn = [...elementIds].filter((elemId: string) => this._internalAlwaysDrawn.has(elemId));
-      ovrs.setAlwaysDrawnSet(new Set(deletedAlwaysDrawn), true, false);
-    } else {
-      // Draw all deleted elements
-      ovrs.setAlwaysDrawnSet(elementIds, true, false); // really "only-drawn" - only draw our deleted elements - unless their subcategory is turned off.
+    const isolating = this._exclusive && this._internalAlwaysDrawn.size !== 0;
+    for (const elementId of elementIds) {
+      if (!isolating || this._internalAlwaysDrawn.has(elementId)) {
+        ovrs.setAlwaysDrawn(elementId);
+      }
     }
 
     const appearance = FeatureAppearance.fromJSON({
@@ -571,7 +598,9 @@ export class Provider
         : new Set<string>([]);
 
     ovrs.neverDrawn.clear();
-    ovrs.alwaysDrawn.clear();
+    // Draw only the changed elements added below ("only-drawn", unless their subcategory is turned off): with nothing
+    // added, e.g. when removed and modified elements are both hidden, no secondary iModel geometry is drawn
+    ovrs.setAlwaysDrawnSet(new Set<string>(), true, false);
 
     const hiddenDeletedElements =
       this._options?.hiddenDeletedElements ?? new Set<string>();
@@ -634,6 +663,10 @@ export class Provider
     // The linked reference loads its own viewed models
     if (flags.viewedModels || flags.viewedCategories) {
       this.syncLinkedSelectors();
+    }
+
+    if (flags.viewedCategoriesPerModel) {
+      this.syncLinkedPerModelCategoryVisibility();
     }
 
     if (flags.viewedModels && !this._linkedRef) {

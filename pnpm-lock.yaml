@@ -4,6 +4,20 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@itwin/core-geometry': 5.16.1
+  uuid@<11.1.1: '>=11.1.1'
+  i18next-http-backend@<4.0.4: '>=4.0.4'
+  glob@>=9.0.0 <=14.0.1: '>=14.0.2'
+  minimatch@>=7.0.0 <11.0.1: '>=11.0.1'
+  fast-xml-parser@<=5.11.2: '>=5.12.0'
+  cross-spawn@<6.0.8: ^6.0.8
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  react-router@>=7.0.0 <7.18.5: ^7.18.5
+  react-router-dom@>=7.0.0 <7.18.5: ^7.18.5
+
 importers:
 
   .:
@@ -19,19 +33,19 @@ importers:
         version: 24.13.3
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.18.0
-        version: 7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4))(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
+        version: 7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.5.4))(eslint@8.57.1)(typescript@5.5.4)
       '@typescript-eslint/parser':
         specifier: ^7.18.0
-        version: 7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
+        version: 7.18.0(eslint@8.57.1)(typescript@5.5.4)
       eslint:
         specifier: ^8.57.1
-        version: 8.57.1(supports-color@7.2.0)
+        version: 8.57.1
       eslint-plugin-react:
         specifier: ^7.37.5
-        version: 7.37.5(eslint@8.57.1(supports-color@7.2.0))
+        version: 7.37.5(eslint@8.57.1)
       eslint-plugin-react-hooks:
         specifier: ^4.6.2
-        version: 4.6.2(eslint@8.57.1(supports-color@7.2.0))
+        version: 4.6.2(eslint@8.57.1)
       npm-run-all:
         specifier: ^4.1.5
         version: 4.1.5
@@ -44,7 +58,7 @@ importers:
     devDependencies:
       eslint-config-prettier:
         specifier: ^10.1.8
-        version: 10.1.8(eslint@8.57.1(supports-color@7.2.0))
+        version: 10.1.8(eslint@8.57.1)
 
   packages/changed-elements-react:
     dependencies:
@@ -86,7 +100,7 @@ importers:
         specifier: ^5.16.1
         version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
       '@itwin/core-geometry':
-        specifier: ^5.16.1
+        specifier: 5.16.1
         version: 5.16.1
       '@itwin/core-orbitgt':
         specifier: ^5.16.1
@@ -132,13 +146,13 @@ importers:
         version: 1.0.9
       '@vitejs/plugin-react-swc':
         specifier: ^3.11.0
-        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
       cpx2:
         specifier: ^5.0.0
-        version: 5.0.0(supports-color@7.2.0)
+        version: 5.0.0
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -162,16 +176,16 @@ importers:
         version: 5.5.4
       vite:
         specifier: ^6.4.5
-        version: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+        version: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@24.13.3)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+        version: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
 
   packages/test-app-backend:
     dependencies:
       '@itwin/core-backend':
         specifier: ^5.16.1
-        version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+        version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/core-bentley':
         specifier: ^5.16.1
         version: 5.16.1
@@ -179,7 +193,7 @@ importers:
         specifier: ^5.16.1
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-geometry':
-        specifier: ^5.16.1
+        specifier: 5.16.1
         version: 5.16.1
       '@itwin/core-quantity':
         specifier: ^5.16.1
@@ -189,22 +203,22 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/ecschema-rpcinterface-impl':
         specifier: ^5.16.1
-        version: 5.16.1(589ec4cc40632d6cec9e13d1b93a2298)
+        version: 5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
       '@itwin/express-server':
         specifier: ^5.16.1
-        version: 5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0))(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(supports-color@7.2.0)
+        version: 5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))
       '@itwin/imodels-access-backend':
         specifier: ^6.1.3
-        version: 6.1.3(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+        version: 6.1.3(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/imodels-client-authoring':
         specifier: ^6.2.2
-        version: 6.2.2(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+        version: 6.2.2(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/object-storage-azure':
         specifier: ^3.1.3
-        version: 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+        version: 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/presentation-backend':
         specifier: ^5.16.1
-        version: 5.16.1(dac764227aba74d2b7adfbc55ff88ccc)
+        version: 5.16.1(2220ceb2559add8cbcf0474ce97c2e02)
       '@itwin/presentation-common':
         specifier: ^5.16.1
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
@@ -219,7 +233,7 @@ importers:
         version: 3.3.0
       express:
         specifier: ^4.22.3
-        version: 4.22.3(supports-color@7.2.0)
+        version: 4.22.3
       inversify:
         specifier: ^7.11.0
         version: 7.11.0(reflect-metadata@0.2.2)
@@ -267,7 +281,7 @@ importers:
         specifier: ^5.16.1
         version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
       '@itwin/core-geometry':
-        specifier: ^5.16.1
+        specifier: 5.16.1
         version: 5.16.1
       '@itwin/core-i18n':
         specifier: ^5.16.1
@@ -289,10 +303,10 @@ importers:
         version: 5.33.2(430e1cad6704200c5e534f51f564cf8d)
       '@itwin/imodels-access-frontend':
         specifier: ^6.1.3
-        version: 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))
       '@itwin/imodels-client-management':
         specifier: ^6.2.2
-        version: 6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.2.2
       '@itwin/itwinui-icons-react':
         specifier: ^2.11.0
         version: 2.11.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
@@ -346,7 +360,7 @@ importers:
         version: 7.1.34
       '@vitejs/plugin-react-swc':
         specifier: ^3.11.0
-        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
       dotenv-flow:
         specifier: ^3.3.0
         version: 3.3.0
@@ -363,7 +377,7 @@ importers:
         specifier: ^7.2.9
         version: 7.2.9(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       react-router-dom:
-        specifier: ^7.18.2
+        specifier: ^7.18.5
         version: 7.18.7(@types/react@18.3.31)(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       redux:
         specifier: ^4.2.1
@@ -376,13 +390,13 @@ importers:
         version: 5.5.4
       vite:
         specifier: ^6.4.5
-        version: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+        version: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
       vite-plugin-static-copy:
         specifier: ^2.3.2
-        version: 2.3.2(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+        version: 2.3.2(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
       vite-tsconfig-paths:
         specifier: ^5.1.4
-        version: 5.1.4(supports-color@7.2.0)(typescript@5.5.4)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+        version: 5.1.4(typescript@5.5.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
 
 packages:
 
@@ -810,9 +824,8 @@ packages:
     peerDependencies:
       reflect-metadata: ~0.2.2
 
-  '@isaacs/cliui@8.0.2':
-    resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
-    engines: {node: '>=12'}
+  '@isaacs/nonrecursive-glob-match@1.1.9':
+    resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
 
   '@itwin/appui-abstract@5.16.1':
     resolution: {integrity: sha512-vSpz889/TZSy/mOxUkAeBJhOzIAOskrUw4rwme6H3cV+U/mYzb04GUFHp71g/cTN+cSnI64yS9Og0jIZll/vsQ==}
@@ -836,7 +849,7 @@ packages:
       '@itwin/core-bentley': ^4.0.0 || ^5.0.0
       '@itwin/core-common': ^4.0.0 || ^5.0.0
       '@itwin/core-frontend': ^4.0.0 || ^5.0.0
-      '@itwin/core-geometry': ^4.0.0 || ^5.0.0
+      '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': ^4.0.0 || ^5.0.0
       '@itwin/core-react': 5.33.2
       '@itwin/imodel-components-react': 5.33.2
@@ -966,7 +979,7 @@ packages:
       '@itwin/core-bentley': ^4.0.0 || ^5.0.0
       '@itwin/core-common': ^4.0.0 || ^5.0.0
       '@itwin/core-frontend': ^4.0.0 || ^5.0.0
-      '@itwin/core-geometry': ^4.0.0 || ^5.0.0
+      '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': ^4.0.0 || ^5.0.0
       '@itwin/core-react': 5.33.2
       '@itwin/itwinui-react': ^3.15.0
@@ -1116,7 +1129,7 @@ packages:
     peerDependencies:
       '@itwin/core-bentley': ^4.1.0 || ^5.0.0
       '@itwin/core-common': ^4.1.0 || ^5.0.0
-      '@itwin/core-geometry': ^4.1.0 || ^5.0.0
+      '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': ^4.1.0 || ^5.0.0
       '@itwin/ecschema-metadata': ^4.1.0 || ^5.0.0
 
@@ -1238,7 +1251,6 @@ packages:
     engines: {node: ^22.20 || ^24.12 || >=25}
     cpu: [x64]
     os: [linux]
-    libc: [glibc]
 
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
@@ -1284,42 +1296,36 @@ packages:
     engines: {node: '>= 10.0.0'}
     cpu: [arm]
     os: [linux]
-    libc: [glibc]
 
   '@parcel/watcher-linux-arm-musl@2.6.0':
     resolution: {integrity: sha512-9c6AUHgHoG+IY88MRIHupztQiQnrbqHYQjkM2btA+Bf/wQnQMuiD0Wfk1EVv3TlNT3x41uU71rn6E4xh/+zvkw==}
     engines: {node: '>= 10.0.0'}
     cpu: [arm]
     os: [linux]
-    libc: [musl]
 
   '@parcel/watcher-linux-arm64-glibc@2.6.0':
     resolution: {integrity: sha512-yHRqS2owEXe6Hic9z6Mh1ECsCd+ODVOGvZDyciqRd21+v+o+DnXMOrw50DSpIG2sb8GPEaPPmfeCAWKPJdq46g==}
     engines: {node: '>= 10.0.0'}
     cpu: [arm64]
     os: [linux]
-    libc: [glibc]
 
   '@parcel/watcher-linux-arm64-musl@2.6.0':
     resolution: {integrity: sha512-WhB2e/V7rqdHHWZusBSPuy5Ei8S6lSz6FE5TKKQz5h3a0O+C+mhY7vxU9b/stqvMb8beLnPY82ZrFTLKs+SrKA==}
     engines: {node: '>= 10.0.0'}
     cpu: [arm64]
     os: [linux]
-    libc: [musl]
 
   '@parcel/watcher-linux-x64-glibc@2.6.0':
     resolution: {integrity: sha512-ulGE6x6Oz6iAwg75T8YQSoguBWasniIbX+QWpaYPcCnDOpdWX3k+4xbEYPZVLxOuoJI+svJJPD3sEj8G7lrQ3A==}
     engines: {node: '>= 10.0.0'}
     cpu: [x64]
     os: [linux]
-    libc: [glibc]
 
   '@parcel/watcher-linux-x64-musl@2.6.0':
     resolution: {integrity: sha512-tkBYKt7YQrjIJWYDnto2YgO8MRkjlMTSNoRHzsXinBqbLdeOM3L32wPZJvIZxqaLMfSlS/4sUjH/6STVP/XDLw==}
     engines: {node: '>= 10.0.0'}
     cpu: [x64]
     os: [linux]
-    libc: [musl]
 
   '@parcel/watcher-win32-arm64@2.6.0':
     resolution: {integrity: sha512-gIZAP23jaHjGWasY/TY6yL7NHFClf0Ga7FN+iINvk+KN94rhm94lYZhFsbYFNcA04/onvGD9kKmiJLJB2HbNwQ==}
@@ -1336,10 +1342,6 @@ packages:
   '@parcel/watcher@2.6.0':
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
-
-  '@pkgjs/parseargs@0.11.0':
-    resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
-    engines: {node: '>=14'}
 
   '@probe.gl/env@4.1.1':
     resolution: {integrity: sha512-+68seNDMVsEegRB47pFA/Ws1Fjy8agcFYXxzorKToyPcD6zd+gZ5uhwoLd7TzsSw6Ydns//2KEszWn+EnNHTbA==}
@@ -1414,79 +1416,66 @@ packages:
     resolution: {integrity: sha512-81wiiX3v7aqy+T+bT61TJ78yJjRquqFFTTbAPt08imfQQzkPIW8t6aJbkTagtCCrXMNc9D66+geqlK7ydLPNqA==}
     cpu: [arm]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-arm-musleabihf@4.62.4':
     resolution: {integrity: sha512-9kmDIvNZqdoHOBZgNtpTBeLWYO/LVipM3H/j62P8848/l/VPEQL6N3uxU9pvP1oZAsXyC2MEnFP3ovRjo7WYNQ==}
     cpu: [arm]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-arm64-gnu@4.62.4':
     resolution: {integrity: sha512-CcnXHWnXg69g+DX5VWL3FHts3qMRN2uVEHX+BZvGLdd07/gXkn3ePjYtO1LDJvxkGKVHMclKBRa1QUTH+6toYQ==}
     cpu: [arm64]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-arm64-musl@4.62.4':
     resolution: {integrity: sha512-iFOibiHnTRuhrWLlRsOQFdZJJIa7S8OwkneJr4ocALP16u5yk6lWLINFwhHaEqBFMsKDUZofLkGos7+CPzGB3g==}
     cpu: [arm64]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-loong64-gnu@4.62.4':
     resolution: {integrity: sha512-XnWYMI7euHlb5a871xPja+Gm7DRCFU+FGRrtS2sMq9N8FvqtpagUy6gD4YOemC5MRk9xbh8+jYMEJbigFQwsgA==}
     cpu: [loong64]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-loong64-musl@4.62.4':
     resolution: {integrity: sha512-qGDAlO0U8xedCcsdRm9oaoQY8DAx/QT7uIxJWhCdx0ceIWX783UC9QSYkdpzAe29wNiVfp24+bZdQmn49o45SQ==}
     cpu: [loong64]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-ppc64-gnu@4.62.4':
     resolution: {integrity: sha512-ru4H6ezD7ysA5EiEK6qkkaEb4modH8CTej6kUy/gQi20u3kB3G7Zn8snXXkeJSCOFKG/rbPPtM/+9Wgas1961w==}
     cpu: [ppc64]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-ppc64-musl@4.62.4':
     resolution: {integrity: sha512-2W4MO5WQVJnbJaZdvDb9rhBDuFU1nKIepPFpJUBsTh2k1YY2g+ODViaWuyOAjQ5cOP7NvrvLzt3wvHOoiAvc7w==}
     cpu: [ppc64]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-riscv64-gnu@4.62.4':
     resolution: {integrity: sha512-+fxjfuoAmVMCYV5QyjoIpu0cp5DOiOTeqYFk1AVaxGr+/ravWLX89XfQmptsoWcaVy/TGf2hexzbUOrCQIL1CQ==}
     cpu: [riscv64]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-riscv64-musl@4.62.4':
     resolution: {integrity: sha512-jTn8JfHGL4djjFxPuM06LmNUJDsst2jeVlsd9OmIH6zc5sC9K6rIuO4YajXatLUpBmBKl6b35ro1QZocLi+tcA==}
     cpu: [riscv64]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-linux-s390x-gnu@4.62.4':
     resolution: {integrity: sha512-oCJCJL4pXsoDcP2QZ+JVlPTIRc6266zsIaeJJsWImmF7HO0W8nb6HuSgZlMWxJwaPf8ehbSw8yo0EUw925hKsA==}
     cpu: [s390x]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-x64-gnu@4.62.4':
     resolution: {integrity: sha512-W69hukhZ3KKNRCaMIEzKvcFye42hh0FE1+YoYaf5+Ikacuftoco6yO/xouz0hc5d5W/s3yBro5jRiuEE/Q5vUw==}
     cpu: [x64]
     os: [linux]
-    libc: [glibc]
 
   '@rollup/rollup-linux-x64-musl@4.62.4':
     resolution: {integrity: sha512-qiXbGG2jkjXhzXpsFZSR2Xpb8DN/UaxYsbb/STbuR/6fpaDgRmmaq1B/LmtF2wQFOFOSsK2jdE0RZ3a0zHn4QA==}
     cpu: [x64]
     os: [linux]
-    libc: [musl]
 
   '@rollup/rollup-openbsd-x64@4.62.4':
     resolution: {integrity: sha512-nWeM//hxv8mIo6jD7Hu4o48DVmV9pbV6gsKaWU+4NFyqHoPKwrkRiZGLKUhOBk8qNmDmpwFtPKg80Bo/Tn4xiQ==}
@@ -1544,42 +1533,36 @@ packages:
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [linux]
-    libc: [glibc]
 
   '@swc/core-linux-arm64-musl@1.16.1':
     resolution: {integrity: sha512-kKGBO9wdapiSzuf5ZzZ2fYtlu1BNSYtIIUxvH1ir/gcelTOREEHGDCLTDFx/2Knf878nU11A40z7LxwasEFxqA==}
     engines: {node: '>=10'}
     cpu: [arm64]
     os: [linux]
-    libc: [musl]
 
   '@swc/core-linux-ppc64-gnu@1.16.1':
     resolution: {integrity: sha512-nZ6qahtLxC3PM54cWOQZHxt4lTCF/3J4LIoWWzz6v7A+rLs8Dx54anYQf7mH3eIi8KlNpgKci/ie8ZSqFN8O7A==}
     engines: {node: '>=10'}
     cpu: [ppc64]
     os: [linux]
-    libc: [glibc]
 
   '@swc/core-linux-s390x-gnu@1.16.1':
     resolution: {integrity: sha512-4ji5PNzhYq193Z4/4xUaSoNJza6iCkDJSzhetrbB6KOYxsr+kxtQr8ePWhMJUiMt6JUWtXaZ1PYT8FhtED+nGA==}
     engines: {node: '>=10'}
     cpu: [s390x]
     os: [linux]
-    libc: [glibc]
 
   '@swc/core-linux-x64-gnu@1.16.1':
     resolution: {integrity: sha512-VJQxqrisHV+B394IgrOu8YsIIXZgffnf5tO+yc9Z/hoUpuZEvuQTjWwlnpZdpyD+0nx6LTD1/3k646JYm43yJA==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [linux]
-    libc: [glibc]
 
   '@swc/core-linux-x64-musl@1.16.1':
     resolution: {integrity: sha512-r9oV1mwxxsIGcLV1IQ/tw76MW3doatKze1QFWuC+a7QqJUkhY/bKTSVk6NpKKUGm2LDsE33Va8VqSClfA7vSiQ==}
     engines: {node: '>=10'}
     cpu: [x64]
     os: [linux]
-    libc: [musl]
 
   '@swc/core-win32-arm64-msvc@1.16.1':
     resolution: {integrity: sha512-6huNRessoBLxWEqBm5zJXyCQ27TO7anvkdiuQ5MDO4CJni0nOXEqKtV9RllQ2TdyENKKsUMXVnIfW2hIXx/R5Q==}
@@ -1916,10 +1899,6 @@ packages:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
     engines: {node: '>=8'}
 
-  ansi-regex@6.6.0:
-    resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
-    engines: {node: '>=12'}
-
   ansi-styles@3.2.1:
     resolution: {integrity: sha512-VT0ZI6kZRdTh8YyJw3SMbYm/u+NqfsAxEpWO0Pf9sq8/e94WxxOpPKx9FR1FlyCtOVDNOQ+8ntlqFxiRc+r5qA==}
     engines: {node: '>=4'}
@@ -1931,10 +1910,6 @@ packages:
   ansi-styles@5.2.0:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
-
-  ansi-styles@6.2.3:
-    resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
-    engines: {node: '>=12'}
 
   anymatch@3.1.3:
     resolution: {integrity: sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw==}
@@ -2025,6 +2000,10 @@ packages:
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
 
+  balanced-match@4.0.4:
+    resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
+    engines: {node: 18 || 20 || >=22}
+
   base64-js@0.0.8:
     resolution: {integrity: sha512-3XSA2cR/h/73EzlXXdU6YNycmYI7+kicTxks4eJg2g39biHR84slg2+des+p7iHYhbRg/udIS4TD53WabcOUkw==}
     engines: {node: '>= 0.4'}
@@ -2050,8 +2029,9 @@ packages:
   brace-expansion@1.1.21:
     resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
 
-  brace-expansion@2.1.8:
-    resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
+  brace-expansion@5.1.6:
+    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
+    engines: {node: 20 || >=22}
 
   braces@3.0.3:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
@@ -2309,9 +2289,6 @@ packages:
   dynamic-dedupe@0.3.0:
     resolution: {integrity: sha512-ssuANeD+z97meYOqd50e04Ze5qp4bPqo8cCkI4TRjZkzAUgIDTrXV1R8QCdINpiI+hw14+rYazvTRdQrz0/rFQ==}
 
-  eastasianwidth@0.2.0:
-    resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
-
   ecdsa-sig-formatter@1.0.11:
     resolution: {integrity: sha512-nagl3RYrbNv6kQkeJIpt6NJZy8twLB/2vtz6yN9Z4vRKHN4/QZJIEbqohALSgwKdnksuY3k5Addp5lg8sVoVcQ==}
 
@@ -2320,9 +2297,6 @@ packages:
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
-
-  emoji-regex@9.2.2:
-    resolution: {integrity: sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==}
 
   encodeurl@2.0.0:
     resolution: {integrity: sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg==}
@@ -2584,10 +2558,6 @@ packages:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
 
-  foreground-child@3.3.1:
-    resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
-    engines: {node: '>=14'}
-
   form-data@2.5.6:
     resolution: {integrity: sha512-Ogz/E85h9tlfJzpI6TuFpGcHZFhLrb9Gw8wq9v40CxSCPnv7ahKr6Xgtkn0KYCDQJ8DNn5VoMO8EXr9V5PadyA==}
     engines: {node: '>= 0.12'}
@@ -2702,10 +2672,9 @@ packages:
     resolution: {integrity: sha512-ZyqlgowMbfj2NPjxaZZ/EtsXlOch28FRXgMd64vqZWk1bT9+wvSRLYD1om9M7QfQru51zJPAT17qXm4/zd+9QA==}
     engines: {node: '>= 0.10'}
 
-  glob@10.5.0:
-    resolution: {integrity: sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
-    hasBin: true
+  glob@15.0.8:
+    resolution: {integrity: sha512-7VD35dP9lPgD6E8QIlQcFxUv28cu04HE7EsLOzb4fvbJmdy3NazgLGMd+SGrZWjob0ZPYubRz95Am9M7bH/RDQ==}
+    engines: {node: 20 || >=22}
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -3056,9 +3025,6 @@ packages:
     resolution: {integrity: sha512-H0dkQoCa3b2VEeKQBOxFph+JAbcrQdE7KC0UkqwpLmv2EC4P41QXP+rqo9wYodACiG5/WM5s9oDApTU8utwj9g==}
     engines: {node: '>= 0.4'}
 
-  jackspeak@3.4.3:
-    resolution: {integrity: sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==}
-
   js-base64@3.9.3:
     resolution: {integrity: sha512-uwYQp+VJ38FVvtim6qNbit6e9uT6dwWQ4Y1+H9TxhW5hcHjpHwoxlR0nMpqUmIFOmu4VqMxwdJA88gIVuZJQ/g==}
 
@@ -3162,9 +3128,6 @@ packages:
     resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
     hasBin: true
 
-  lru-cache@10.4.3:
-    resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
-
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -3237,19 +3200,15 @@ packages:
     engines: {node: '>=10.0.0'}
     hasBin: true
 
+  minimatch@11.0.18:
+    resolution: {integrity: sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==}
+    engines: {node: 20 || >=22}
+
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
-  minimatch@9.0.9:
-    resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
-    engines: {node: '>=16 || 14 >=14.17'}
-
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
-
-  minipass@7.1.3:
-    resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
-    engines: {node: '>=16 || 14 >=14.17'}
 
   mkdirp@1.0.4:
     resolution: {integrity: sha512-vVqVZQyf3WLx2Shd0qJ9xuvqgAyKPLAiqITEtqW0oIUjzo3PePDd6fW9iFz30ef7Ysp/oiWqbhszeGWW2T6Gzw==}
@@ -3427,9 +3386,6 @@ packages:
     resolution: {integrity: sha512-R4nPAVTAU0B9D35/Gk3uJf/7XYbQcyohSKdvAxIRSNghFl4e71hVoGnBNQz9cWaXxO2I10KTC+3jMdvvoKw6dQ==}
     engines: {node: '>=6'}
 
-  package-json-from-dist@1.0.1:
-    resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
-
   package-manager-detector@0.2.11:
     resolution: {integrity: sha512-BEnLolu+yuz22S56CU1SUKq3XC3PkwD5wv4ikR4MfGvnRVcmzXR9DwSlW2fEamyTPyXHomBJRzgapeuBvRNzJQ==}
 
@@ -3471,9 +3427,9 @@ packages:
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
 
-  path-scurry@1.11.1:
-    resolution: {integrity: sha512-Xa4Nw17FS9ApQFJ9umLiJS4orGjm7ZzwUrwamcGQuHSzDyth9boKDaycYdDcZDuqYATXw4HFXgaqWTctW/v1HA==}
-    engines: {node: '>=16 || 14 >=14.18'}
+  path-scurry@4.1.4:
+    resolution: {integrity: sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==}
+    engines: {node: 20 || >=22}
 
   path-to-regexp@0.1.13:
     resolution: {integrity: sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==}
@@ -3967,10 +3923,6 @@ packages:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
     engines: {node: '>=8'}
 
-  string-width@5.1.2:
-    resolution: {integrity: sha512-HnLOCR3vjcY8beoNLtcjZ5/nxn2afmME6lhrDrebokqMap+XbeW8n9TXpPDOqdGK5qcI3oT0GKTW6wC7EMiVqA==}
-    engines: {node: '>=12'}
-
   string.prototype.matchall@4.0.12:
     resolution: {integrity: sha512-6CC9uyBL+/48dYizRf7H7VAYCMCNTBeM78x/VTUe9bFEaxBepPJDa1Ow99LqI/1yF7kuy7Q3cQsYMrcjGUcskA==}
     engines: {node: '>= 0.4'}
@@ -4000,10 +3952,6 @@ packages:
   strip-ansi@6.0.1:
     resolution: {integrity: sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==}
     engines: {node: '>=8'}
-
-  strip-ansi@7.2.0:
-    resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
-    engines: {node: '>=12'}
 
   strip-bom@3.0.0:
     resolution: {integrity: sha512-vavAMRXOgBVNF6nyEEmL3DBK19iRpDcoIwW+swQ+CbGiu7lju6t+JklA1MHweoWtadgt4ISVUsXLyDq34ddcwA==}
@@ -4228,9 +4176,8 @@ packages:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
 
-  uuid@9.0.1:
-    resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
-    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
     hasBin: true
 
   v8-compile-cache-lib@3.0.1:
@@ -4394,10 +4341,6 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  wrap-ansi@8.1.0:
-    resolution: {integrity: sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==}
-    engines: {node: '>=12'}
-
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
@@ -4474,37 +4417,37 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@azure/core-auth@1.11.0(supports-color@7.2.0)':
+  '@azure/core-auth@1.11.0':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/core-client@1.11.0(supports-color@7.2.0)':
+  '@azure/core-client@1.11.0':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-auth': 1.11.0(supports-color@7.2.0)
-      '@azure/core-rest-pipeline': 1.25.0(supports-color@7.2.0)
+      '@azure/core-auth': 1.11.0
+      '@azure/core-rest-pipeline': 1.25.0
       '@azure/core-tracing': 1.4.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
-      '@azure/logger': 1.4.0(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
+      '@azure/logger': 1.4.0
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/core-http-compat@2.5.0(@azure/core-client@1.11.0(supports-color@7.2.0))(@azure/core-rest-pipeline@1.25.0(supports-color@7.2.0))':
+  '@azure/core-http-compat@2.5.0(@azure/core-client@1.11.0)(@azure/core-rest-pipeline@1.25.0)':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-client': 1.11.0(supports-color@7.2.0)
-      '@azure/core-rest-pipeline': 1.25.0(supports-color@7.2.0)
+      '@azure/core-client': 1.11.0
+      '@azure/core-rest-pipeline': 1.25.0
 
-  '@azure/core-lro@2.7.2(supports-color@7.2.0)':
+  '@azure/core-lro@2.7.2':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
-      '@azure/logger': 1.4.0(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
+      '@azure/logger': 1.4.0
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
@@ -4513,14 +4456,14 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@azure/core-rest-pipeline@1.25.0(supports-color@7.2.0)':
+  '@azure/core-rest-pipeline@1.25.0':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-auth': 1.11.0(supports-color@7.2.0)
+      '@azure/core-auth': 1.11.0
       '@azure/core-tracing': 1.4.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
-      '@azure/logger': 1.4.0(supports-color@7.2.0)
-      '@typespec/ts-http-runtime': 0.3.8(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
+      '@azure/logger': 1.4.0
+      '@typespec/ts-http-runtime': 0.3.8
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
@@ -4529,10 +4472,10 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@azure/core-util@1.14.0(supports-color@7.2.0)':
+  '@azure/core-util@1.14.0':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@typespec/ts-http-runtime': 0.3.8(supports-color@7.2.0)
+      '@typespec/ts-http-runtime': 0.3.8
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
@@ -4542,41 +4485,41 @@ snapshots:
       fast-xml-parser: 5.12.1
       tslib: 2.8.1
 
-  '@azure/logger@1.4.0(supports-color@7.2.0)':
+  '@azure/logger@1.4.0':
     dependencies:
-      '@typespec/ts-http-runtime': 0.3.8(supports-color@7.2.0)
+      '@typespec/ts-http-runtime': 0.3.8
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/storage-blob@12.33.0(supports-color@7.2.0)':
+  '@azure/storage-blob@12.33.0':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-auth': 1.11.0(supports-color@7.2.0)
-      '@azure/core-client': 1.11.0(supports-color@7.2.0)
-      '@azure/core-http-compat': 2.5.0(@azure/core-client@1.11.0(supports-color@7.2.0))(@azure/core-rest-pipeline@1.25.0(supports-color@7.2.0))
-      '@azure/core-lro': 2.7.2(supports-color@7.2.0)
+      '@azure/core-auth': 1.11.0
+      '@azure/core-client': 1.11.0
+      '@azure/core-http-compat': 2.5.0(@azure/core-client@1.11.0)(@azure/core-rest-pipeline@1.25.0)
+      '@azure/core-lro': 2.7.2
       '@azure/core-paging': 1.7.0
-      '@azure/core-rest-pipeline': 1.25.0(supports-color@7.2.0)
+      '@azure/core-rest-pipeline': 1.25.0
       '@azure/core-tracing': 1.4.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
       '@azure/core-xml': 1.6.0
-      '@azure/logger': 1.4.0(supports-color@7.2.0)
-      '@azure/storage-common': 12.5.0(@azure/core-client@1.11.0(supports-color@7.2.0))(supports-color@7.2.0)
+      '@azure/logger': 1.4.0
+      '@azure/storage-common': 12.5.0(@azure/core-client@1.11.0)
       events: 3.3.0
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/storage-common@12.5.0(@azure/core-client@1.11.0(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@azure/storage-common@12.5.0(@azure/core-client@1.11.0)':
     dependencies:
       '@azure/abort-controller': 2.2.0
-      '@azure/core-auth': 1.11.0(supports-color@7.2.0)
-      '@azure/core-http-compat': 2.5.0(@azure/core-client@1.11.0(supports-color@7.2.0))(@azure/core-rest-pipeline@1.25.0(supports-color@7.2.0))
-      '@azure/core-rest-pipeline': 1.25.0(supports-color@7.2.0)
+      '@azure/core-auth': 1.11.0
+      '@azure/core-http-compat': 2.5.0(@azure/core-client@1.11.0)(@azure/core-rest-pipeline@1.25.0)
+      '@azure/core-rest-pipeline': 1.25.0
       '@azure/core-tracing': 1.4.0
-      '@azure/core-util': 1.14.0(supports-color@7.2.0)
-      '@azure/logger': 1.4.0(supports-color@7.2.0)
+      '@azure/core-util': 1.14.0
+      '@azure/logger': 1.4.0
       events: 3.3.0
       tslib: 2.8.1
     transitivePeerDependencies:
@@ -4839,17 +4782,17 @@ snapshots:
   '@esbuild/win32-x64@0.25.12':
     optional: true
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@8.57.1(supports-color@7.2.0))':
+  '@eslint-community/eslint-utils@4.10.1(eslint@8.57.1)':
     dependencies:
-      eslint: 8.57.1(supports-color@7.2.0)
+      eslint: 8.57.1
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.2': {}
 
-  '@eslint/eslintrc@2.1.4(supports-color@7.2.0)':
+  '@eslint/eslintrc@2.1.4':
     dependencies:
       ajv: 6.15.0
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       espree: 9.6.1
       globals: 13.24.0
       ignore: 5.3.2
@@ -4910,13 +4853,13 @@ snapshots:
 
   '@google-cloud/promisify@4.0.0': {}
 
-  '@google-cloud/storage-control@0.5.0(supports-color@7.2.0)':
+  '@google-cloud/storage-control@0.5.0':
     dependencies:
-      google-gax: 5.0.8(supports-color@7.2.0)
+      google-gax: 5.0.8
     transitivePeerDependencies:
       - supports-color
 
-  '@google-cloud/storage@7.22.0(supports-color@7.2.0)':
+  '@google-cloud/storage@7.22.0':
     dependencies:
       '@google-cloud/paginator': 5.0.2
       '@google-cloud/projectify': 4.0.0
@@ -4925,13 +4868,13 @@ snapshots:
       async-retry: 1.3.3
       duplexify: 4.1.3
       fast-xml-parser: 5.12.1
-      gaxios: 6.7.1(supports-color@7.2.0)
-      google-auth-library: 9.15.1(supports-color@7.2.0)
+      gaxios: 6.7.1
+      google-auth-library: 9.15.1
       html-entities: 2.6.0
       mime: 3.0.0
       p-limit: 3.1.0
-      retry-request: 7.0.2(supports-color@7.2.0)
-      teeny-request: 9.0.0(supports-color@7.2.0)
+      retry-request: 7.0.2
+      teeny-request: 9.0.0
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -4948,10 +4891,10 @@ snapshots:
       protobufjs: 7.6.5
       yargs: 17.7.3
 
-  '@humanwhocodes/config-array@0.13.0(supports-color@7.2.0)':
+  '@humanwhocodes/config-array@0.13.0':
     dependencies:
       '@humanwhocodes/object-schema': 2.0.3
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       minimatch: 3.1.5
     transitivePeerDependencies:
       - supports-color
@@ -4995,14 +4938,7 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  '@isaacs/cliui@8.0.2':
-    dependencies:
-      string-width: 5.1.2
-      string-width-cjs: string-width@4.2.3
-      strip-ansi: 7.2.0
-      strip-ansi-cjs: strip-ansi@6.0.1
-      wrap-ansi: 8.1.0
-      wrap-ansi-cjs: wrap-ansi@7.0.0
+  '@isaacs/nonrecursive-glob-match@1.1.9': {}
 
   '@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1)':
     dependencies:
@@ -5094,16 +5030,16 @@ snapshots:
       rxjs: 7.8.2
       ts-key-enum: 2.0.13
 
-  '@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
-      '@azure/storage-blob': 12.33.0(supports-color@7.2.0)
+      '@azure/storage-blob': 12.33.0
       '@bentley/imodeljs-native': 5.16.46
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
-      '@itwin/object-storage-azure': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/object-storage-azure': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       form-data: 4.0.6
       fs-extra: 8.1.0
       json5: 2.2.3
@@ -5205,21 +5141,21 @@ snapshots:
       '@itwin/core-geometry': 5.16.1
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
 
-  '@itwin/ecschema-rpcinterface-impl@5.16.1(589ec4cc40632d6cec9e13d1b93a2298)':
+  '@itwin/ecschema-rpcinterface-impl@5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))':
     dependencies:
-      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-geometry': 5.16.1
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
       '@itwin/ecschema-rpcinterface-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
 
-  '@itwin/express-server@5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0))(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(supports-color@7.2.0)':
+  '@itwin/express-server@5.16.1(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))':
     dependencies:
-      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      express: 4.22.3(supports-color@7.2.0)
-      express-ws: 5.0.2(express@4.22.3(supports-color@7.2.0))
+      express: 4.22.3
+      express-ws: 5.0.2(express@4.22.3)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -5259,18 +5195,18 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       ts-key-enum: 2.0.13
 
-  '@itwin/imodels-access-backend@6.1.3(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/imodels-access-backend@6.1.3(@itwin/core-backend@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
-      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/imodels-access-common': 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0))
-      '@itwin/imodels-client-authoring': 6.2.2(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
-      '@itwin/imodels-client-management': 6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      '@itwin/object-storage-azure': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
-      '@itwin/object-storage-core': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
-      '@itwin/object-storage-google': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
-      axios: 1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@itwin/imodels-access-common': 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2)
+      '@itwin/imodels-client-authoring': 6.2.2(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
+      '@itwin/imodels-client-management': 6.2.2
+      '@itwin/object-storage-azure': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
+      '@itwin/object-storage-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
+      '@itwin/object-storage-google': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
+      axios: 1.20.0
     transitivePeerDependencies:
       - debug
       - encoding
@@ -5278,34 +5214,34 @@ snapshots:
       - reflect-metadata
       - supports-color
 
-  '@itwin/imodels-access-common@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0))':
+  '@itwin/imodels-access-common@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2)':
     dependencies:
       '@itwin/core-bentley': 5.16.1
-      '@itwin/imodels-client-management': 6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@itwin/imodels-client-management': 6.2.2
 
-  '@itwin/imodels-access-frontend@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@itwin/imodels-access-frontend@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))':
     dependencies:
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
-      '@itwin/imodels-access-common': 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0))
-      '@itwin/imodels-client-management': 6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      '@itwin/imodels-access-common': 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2)
+      '@itwin/imodels-client-management': 6.2.2
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@itwin/imodels-client-authoring@6.2.2(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/imodels-client-authoring@6.2.2(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
-      '@itwin/imodels-client-management': 6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      '@itwin/object-storage-core': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/imodels-client-management': 6.2.2
+      '@itwin/object-storage-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
     transitivePeerDependencies:
       - debug
       - inversify
       - reflect-metadata
       - supports-color
 
-  '@itwin/imodels-client-management@6.2.2(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@itwin/imodels-client-management@6.2.2':
     dependencies:
-      axios: 1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      axios: 1.20.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -5368,12 +5304,12 @@ snapshots:
 
   '@itwin/itwinui-variables@2.1.2': {}
 
-  '@itwin/object-storage-azure@3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/object-storage-azure@3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
       '@azure/core-paging': 1.7.0
-      '@azure/storage-blob': 12.33.0(supports-color@7.2.0)
+      '@azure/storage-blob': 12.33.0
       '@itwin/cloud-agnostic-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
-      '@itwin/object-storage-core': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/object-storage-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
     optionalDependencies:
       inversify: 7.11.0(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
@@ -5381,10 +5317,10 @@ snapshots:
       - debug
       - supports-color
 
-  '@itwin/object-storage-core@3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/object-storage-core@3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
       '@itwin/cloud-agnostic-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
-      axios: 1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      axios: 1.20.0
     optionalDependencies:
       inversify: 7.11.0(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
@@ -5392,14 +5328,14 @@ snapshots:
       - debug
       - supports-color
 
-  '@itwin/object-storage-google@3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)':
+  '@itwin/object-storage-google@3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)':
     dependencies:
-      '@google-cloud/storage': 7.22.0(supports-color@7.2.0)
-      '@google-cloud/storage-control': 0.5.0(supports-color@7.2.0)
+      '@google-cloud/storage': 7.22.0
+      '@google-cloud/storage-control': 0.5.0
       '@itwin/cloud-agnostic-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
-      '@itwin/object-storage-core': 3.1.3(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
-      axios: 1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
-      google-auth-library: 10.9.1(supports-color@7.2.0)
+      '@itwin/object-storage-core': 3.1.3(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
+      axios: 1.20.0
+      google-auth-library: 10.9.1
     optionalDependencies:
       inversify: 7.11.0(reflect-metadata@0.2.2)
       reflect-metadata: 0.2.2
@@ -5408,9 +5344,9 @@ snapshots:
       - encoding
       - supports-color
 
-  '@itwin/presentation-backend@5.16.1(dac764227aba74d2b7adfbc55ff88ccc)':
+  '@itwin/presentation-backend@5.16.1(2220ceb2559add8cbcf0474ce97c2e02)':
     dependencies:
-      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(debug@4.4.3(supports-color@7.2.0))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)(supports-color@7.2.0)
+      '@itwin/core-backend': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(inversify@7.11.0(reflect-metadata@0.2.2))(reflect-metadata@0.2.2)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
@@ -5756,9 +5692,6 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
 
-  '@pkgjs/parseargs@0.11.0':
-    optional: true
-
   '@probe.gl/env@4.1.1': {}
 
   '@probe.gl/log@4.1.1':
@@ -6099,15 +6032,15 @@ snapshots:
     dependencies:
       '@types/node': 24.13.3
 
-  '@typescript-eslint/eslint-plugin@7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4))(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)':
+  '@typescript-eslint/eslint-plugin@7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.5.4))(eslint@8.57.1)(typescript@5.5.4)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
+      '@typescript-eslint/parser': 7.18.0(eslint@8.57.1)(typescript@5.5.4)
       '@typescript-eslint/scope-manager': 7.18.0
-      '@typescript-eslint/type-utils': 7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
-      '@typescript-eslint/utils': 7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
+      '@typescript-eslint/type-utils': 7.18.0(eslint@8.57.1)(typescript@5.5.4)
+      '@typescript-eslint/utils': 7.18.0(eslint@8.57.1)(typescript@5.5.4)
       '@typescript-eslint/visitor-keys': 7.18.0
-      eslint: 8.57.1(supports-color@7.2.0)
+      eslint: 8.57.1
       graphemer: 1.4.0
       ignore: 5.3.2
       natural-compare: 1.4.0
@@ -6117,14 +6050,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/parser@7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)':
+  '@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.5.4)':
     dependencies:
       '@typescript-eslint/scope-manager': 7.18.0
       '@typescript-eslint/types': 7.18.0
-      '@typescript-eslint/typescript-estree': 7.18.0(supports-color@7.2.0)(typescript@5.5.4)
+      '@typescript-eslint/typescript-estree': 7.18.0(typescript@5.5.4)
       '@typescript-eslint/visitor-keys': 7.18.0
-      debug: 4.4.3(supports-color@7.2.0)
-      eslint: 8.57.1(supports-color@7.2.0)
+      debug: 4.4.3
+      eslint: 8.57.1
     optionalDependencies:
       typescript: 5.5.4
     transitivePeerDependencies:
@@ -6135,12 +6068,12 @@ snapshots:
       '@typescript-eslint/types': 7.18.0
       '@typescript-eslint/visitor-keys': 7.18.0
 
-  '@typescript-eslint/type-utils@7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)':
+  '@typescript-eslint/type-utils@7.18.0(eslint@8.57.1)(typescript@5.5.4)':
     dependencies:
-      '@typescript-eslint/typescript-estree': 7.18.0(supports-color@7.2.0)(typescript@5.5.4)
-      '@typescript-eslint/utils': 7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)
-      debug: 4.4.3(supports-color@7.2.0)
-      eslint: 8.57.1(supports-color@7.2.0)
+      '@typescript-eslint/typescript-estree': 7.18.0(typescript@5.5.4)
+      '@typescript-eslint/utils': 7.18.0(eslint@8.57.1)(typescript@5.5.4)
+      debug: 4.4.3
+      eslint: 8.57.1
       ts-api-utils: 1.4.3(typescript@5.5.4)
     optionalDependencies:
       typescript: 5.5.4
@@ -6149,14 +6082,14 @@ snapshots:
 
   '@typescript-eslint/types@7.18.0': {}
 
-  '@typescript-eslint/typescript-estree@7.18.0(supports-color@7.2.0)(typescript@5.5.4)':
+  '@typescript-eslint/typescript-estree@7.18.0(typescript@5.5.4)':
     dependencies:
       '@typescript-eslint/types': 7.18.0
       '@typescript-eslint/visitor-keys': 7.18.0
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       globby: 11.1.0
       is-glob: 4.0.3
-      minimatch: 9.0.9
+      minimatch: 11.0.18
       semver: 7.8.5
       ts-api-utils: 1.4.3(typescript@5.5.4)
     optionalDependencies:
@@ -6164,13 +6097,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@7.18.0(eslint@8.57.1(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.5.4)':
+  '@typescript-eslint/utils@7.18.0(eslint@8.57.1)(typescript@5.5.4)':
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@8.57.1(supports-color@7.2.0))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@8.57.1)
       '@typescript-eslint/scope-manager': 7.18.0
       '@typescript-eslint/types': 7.18.0
-      '@typescript-eslint/typescript-estree': 7.18.0(supports-color@7.2.0)(typescript@5.5.4)
-      eslint: 8.57.1(supports-color@7.2.0)
+      '@typescript-eslint/typescript-estree': 7.18.0(typescript@5.5.4)
+      eslint: 8.57.1
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -6180,21 +6113,21 @@ snapshots:
       '@typescript-eslint/types': 7.18.0
       eslint-visitor-keys: 3.4.3
 
-  '@typespec/ts-http-runtime@0.3.8(supports-color@7.2.0)':
+  '@typespec/ts-http-runtime@0.3.8':
     dependencies:
-      http-proxy-agent: 7.0.2(supports-color@7.2.0)
-      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      http-proxy-agent: 7.0.2
+      https-proxy-agent: 7.0.6
       tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 
   '@ungap/structured-clone@1.3.3': {}
 
-  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))':
+  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))':
     dependencies:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@swc/core': 1.16.1(@swc/helpers@0.5.23)
-      vite: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
     transitivePeerDependencies:
       - '@swc/helpers'
 
@@ -6210,7 +6143,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@24.13.3)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+      vitest: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -6221,13 +6154,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))':
+  '@vitest/mocker@4.1.12(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6272,9 +6205,9 @@ snapshots:
 
   acorn@8.18.0: {}
 
-  agent-base@6.0.2(supports-color@7.2.0):
+  agent-base@6.0.2:
     dependencies:
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
@@ -6291,8 +6224,6 @@ snapshots:
 
   ansi-regex@5.0.1: {}
 
-  ansi-regex@6.6.0: {}
-
   ansi-styles@3.2.1:
     dependencies:
       color-convert: 1.9.3
@@ -6302,8 +6233,6 @@ snapshots:
       color-convert: 2.0.1
 
   ansi-styles@5.2.0: {}
-
-  ansi-styles@6.2.3: {}
 
   anymatch@3.1.3:
     dependencies:
@@ -6414,17 +6343,19 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  axios@1.20.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
+  axios@1.20.0:
     dependencies:
-      follow-redirects: 1.16.2(debug@4.4.3(supports-color@7.2.0))
+      follow-redirects: 1.16.2
       form-data: 4.0.6
-      https-proxy-agent: 5.0.1(supports-color@7.2.0)
+      https-proxy-agent: 5.0.1
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
 
   balanced-match@1.0.2: {}
+
+  balanced-match@4.0.4: {}
 
   base64-js@0.0.8: {}
 
@@ -6438,11 +6369,11 @@ snapshots:
 
   binary-extensions@2.3.0: {}
 
-  body-parser@1.20.9(supports-color@7.2.0):
+  body-parser@1.20.9:
     dependencies:
       bytes: 3.1.2
       content-type: 1.0.5
-      debug: 2.6.9(supports-color@7.2.0)
+      debug: 2.6.9
       depd: 2.0.0
       destroy: 1.2.0
       http-errors: 2.0.1
@@ -6460,9 +6391,9 @@ snapshots:
       balanced-match: 1.0.2
       concat-map: 0.0.1
 
-  brace-expansion@2.1.8:
+  brace-expansion@5.1.6:
     dependencies:
-      balanced-match: 1.0.2
+      balanced-match: 4.0.4
 
   braces@3.0.3:
     dependencies:
@@ -6572,16 +6503,16 @@ snapshots:
 
   cookie@1.1.1: {}
 
-  cpx2@5.0.0(supports-color@7.2.0):
+  cpx2@5.0.0:
     dependencies:
       debounce: 1.2.1
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       duplexer: 0.1.2
       fs-extra: 11.4.0
       glob-gitignore: 1.0.15
       glob2base: 0.0.12
       ignore: 5.3.2
-      minimatch: 9.0.9
+      minimatch: 11.0.18
       p-map: 6.0.0
       resolve: 1.22.12
       safe-buffer: 5.2.1
@@ -6632,17 +6563,13 @@ snapshots:
 
   debounce@1.2.1: {}
 
-  debug@2.6.9(supports-color@7.2.0):
+  debug@2.6.9:
     dependencies:
       ms: 2.0.0
-    optionalDependencies:
-      supports-color: 7.2.0
 
-  debug@4.4.3(supports-color@7.2.0):
+  debug@4.4.3:
     dependencies:
       ms: 2.1.3
-    optionalDependencies:
-      supports-color: 7.2.0
 
   deep-is@0.1.4: {}
 
@@ -6723,8 +6650,6 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  eastasianwidth@0.2.0: {}
-
   ecdsa-sig-formatter@1.0.11:
     dependencies:
       safe-buffer: 5.2.1
@@ -6732,8 +6657,6 @@ snapshots:
   ee-first@1.1.1: {}
 
   emoji-regex@8.0.0: {}
-
-  emoji-regex@9.2.2: {}
 
   encodeurl@2.0.0: {}
 
@@ -6904,15 +6827,15 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-config-prettier@10.1.8(eslint@8.57.1(supports-color@7.2.0)):
+  eslint-config-prettier@10.1.8(eslint@8.57.1):
     dependencies:
-      eslint: 8.57.1(supports-color@7.2.0)
+      eslint: 8.57.1
 
-  eslint-plugin-react-hooks@4.6.2(eslint@8.57.1(supports-color@7.2.0)):
+  eslint-plugin-react-hooks@4.6.2(eslint@8.57.1):
     dependencies:
-      eslint: 8.57.1(supports-color@7.2.0)
+      eslint: 8.57.1
 
-  eslint-plugin-react@7.37.5(eslint@8.57.1(supports-color@7.2.0)):
+  eslint-plugin-react@7.37.5(eslint@8.57.1):
     dependencies:
       array-includes: 3.1.9
       array.prototype.findlast: 1.2.5
@@ -6920,7 +6843,7 @@ snapshots:
       array.prototype.tosorted: 1.1.4
       doctrine: 2.1.0
       es-iterator-helpers: 1.4.0
-      eslint: 8.57.1(supports-color@7.2.0)
+      eslint: 8.57.1
       estraverse: 5.3.0
       hasown: 2.0.4
       jsx-ast-utils: 3.3.5
@@ -6941,20 +6864,20 @@ snapshots:
 
   eslint-visitor-keys@3.4.3: {}
 
-  eslint@8.57.1(supports-color@7.2.0):
+  eslint@8.57.1:
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@8.57.1(supports-color@7.2.0))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@8.57.1)
       '@eslint-community/regexpp': 4.12.2
-      '@eslint/eslintrc': 2.1.4(supports-color@7.2.0)
+      '@eslint/eslintrc': 2.1.4
       '@eslint/js': 8.57.1
-      '@humanwhocodes/config-array': 0.13.0(supports-color@7.2.0)
+      '@humanwhocodes/config-array': 0.13.0
       '@humanwhocodes/module-importer': 1.0.1
       '@nodelib/fs.walk': 1.2.8
       '@ungap/structured-clone': 1.3.3
       ajv: 6.15.0
       chalk: 4.1.2
       cross-spawn: 7.1.2
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       doctrine: 3.0.0
       escape-string-regexp: 4.0.0
       eslint-scope: 7.2.2
@@ -7016,29 +6939,29 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  express-ws@5.0.2(express@4.22.3(supports-color@7.2.0)):
+  express-ws@5.0.2(express@4.22.3):
     dependencies:
-      express: 4.22.3(supports-color@7.2.0)
+      express: 4.22.3
       ws: 7.5.14
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  express@4.22.3(supports-color@7.2.0):
+  express@4.22.3:
     dependencies:
       accepts: 1.3.8
       array-flatten: 1.1.1
-      body-parser: 1.20.9(supports-color@7.2.0)
+      body-parser: 1.20.9
       content-disposition: 0.5.4
       content-type: 1.0.5
       cookie: 0.7.2
       cookie-signature: 1.0.7
-      debug: 2.6.9(supports-color@7.2.0)
+      debug: 2.6.9
       depd: 2.0.0
       encodeurl: 2.0.0
       escape-html: 1.0.3
       etag: 1.8.1
-      finalhandler: 1.3.2(supports-color@7.2.0)
+      finalhandler: 1.3.2
       fresh: 0.5.2
       http-errors: 2.0.1
       merge-descriptors: 1.0.3
@@ -7050,8 +6973,8 @@ snapshots:
       qs: 6.16.2
       range-parser: 1.2.1
       safe-buffer: 5.2.1
-      send: 0.19.2(supports-color@7.2.0)
-      serve-static: 1.16.3(supports-color@7.2.0)
+      send: 0.19.2
+      serve-static: 1.16.3
       setprototypeof: 1.2.0
       statuses: 2.0.2
       type-is: 1.6.18
@@ -7119,9 +7042,9 @@ snapshots:
     dependencies:
       to-regex-range: 5.0.1
 
-  finalhandler@1.3.2(supports-color@7.2.0):
+  finalhandler@1.3.2:
     dependencies:
-      debug: 2.6.9(supports-color@7.2.0)
+      debug: 2.6.9
       encodeurl: 2.0.0
       escape-html: 1.0.3
       on-finished: 2.4.1
@@ -7155,18 +7078,11 @@ snapshots:
 
   flatted@3.4.4: {}
 
-  follow-redirects@1.16.2(debug@4.4.3(supports-color@7.2.0)):
-    optionalDependencies:
-      debug: 4.4.3(supports-color@7.2.0)
+  follow-redirects@1.16.2: {}
 
   for-each@0.3.5:
     dependencies:
       is-callable: 1.2.7
-
-  foreground-child@3.3.1:
-    dependencies:
-      cross-spawn: 7.1.2
-      signal-exit: 4.1.0
 
   form-data@2.5.6:
     dependencies:
@@ -7234,54 +7150,54 @@ snapshots:
 
   fuse.js@3.6.1: {}
 
-  gaxios@6.7.1(supports-color@7.2.0):
+  gaxios@6.7.1:
     dependencies:
       extend: 3.0.2
-      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      https-proxy-agent: 7.0.6
       is-stream: 2.0.1
       node-fetch: 2.7.0
-      uuid: 9.0.1
+      uuid: 14.0.3
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  gaxios@7.1.3(supports-color@7.2.0):
+  gaxios@7.1.3:
     dependencies:
       extend: 3.0.2
-      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      https-proxy-agent: 7.0.6
       node-fetch: 3.3.2
       rimraf: 5.0.10
     transitivePeerDependencies:
       - supports-color
 
-  gaxios@7.3.1(supports-color@7.2.0):
+  gaxios@7.3.1:
     dependencies:
       extend: 3.0.2
-      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      https-proxy-agent: 7.0.6
       node-fetch: 3.3.2
     transitivePeerDependencies:
       - supports-color
 
-  gcp-metadata@6.1.1(supports-color@7.2.0):
+  gcp-metadata@6.1.1:
     dependencies:
-      gaxios: 6.7.1(supports-color@7.2.0)
+      gaxios: 6.7.1
       google-logging-utils: 0.0.2
       json-bigint: 1.0.0
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  gcp-metadata@8.1.2(supports-color@7.2.0):
+  gcp-metadata@8.1.2:
     dependencies:
-      gaxios: 7.3.1(supports-color@7.2.0)
+      gaxios: 7.3.1
       google-logging-utils: 1.1.3
       json-bigint: 1.0.0
     transitivePeerDependencies:
       - supports-color
 
-  gcp-metadata@8.1.4(supports-color@7.2.0):
+  gcp-metadata@8.1.4:
     dependencies:
-      gaxios: 7.1.3(supports-color@7.2.0)
+      gaxios: 7.1.3
       google-logging-utils: 1.1.3
       json-bigint: 1.0.0
     transitivePeerDependencies:
@@ -7335,14 +7251,10 @@ snapshots:
     dependencies:
       find-index: 0.1.1
 
-  glob@10.5.0:
+  glob@15.0.8:
     dependencies:
-      foreground-child: 3.3.1
-      jackspeak: 3.4.3
-      minimatch: 9.0.9
-      minipass: 7.1.3
-      package-json-from-dist: 1.0.1
-      path-scurry: 1.11.1
+      minimatch: 11.0.18
+      path-scurry: 4.1.4
 
   glob@7.2.3:
     dependencies:
@@ -7373,53 +7285,53 @@ snapshots:
 
   globrex@0.1.2: {}
 
-  google-auth-library@10.5.0(supports-color@7.2.0):
+  google-auth-library@10.5.0:
     dependencies:
       base64-js: 1.5.1
       ecdsa-sig-formatter: 1.0.11
-      gaxios: 7.3.1(supports-color@7.2.0)
-      gcp-metadata: 8.1.4(supports-color@7.2.0)
+      gaxios: 7.3.1
+      gcp-metadata: 8.1.4
       google-logging-utils: 1.1.3
-      gtoken: 8.0.0(supports-color@7.2.0)
+      gtoken: 8.0.0
       jws: 4.0.1
     transitivePeerDependencies:
       - supports-color
 
-  google-auth-library@10.9.1(supports-color@7.2.0):
+  google-auth-library@10.9.1:
     dependencies:
       base64-js: 1.5.1
       ecdsa-sig-formatter: 1.0.11
-      gaxios: 7.3.1(supports-color@7.2.0)
-      gcp-metadata: 8.1.2(supports-color@7.2.0)
+      gaxios: 7.3.1
+      gcp-metadata: 8.1.2
       google-logging-utils: 1.1.3
       jws: 4.0.1
     transitivePeerDependencies:
       - supports-color
 
-  google-auth-library@9.15.1(supports-color@7.2.0):
+  google-auth-library@9.15.1:
     dependencies:
       base64-js: 1.5.1
       ecdsa-sig-formatter: 1.0.11
-      gaxios: 6.7.1(supports-color@7.2.0)
-      gcp-metadata: 6.1.1(supports-color@7.2.0)
-      gtoken: 7.1.0(supports-color@7.2.0)
+      gaxios: 6.7.1
+      gcp-metadata: 6.1.1
+      gtoken: 7.1.0
       jws: 4.0.1
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  google-gax@5.0.8(supports-color@7.2.0):
+  google-gax@5.0.8:
     dependencies:
       '@grpc/grpc-js': 1.14.5
       '@grpc/proto-loader': 0.8.1
       duplexify: 4.1.3
-      google-auth-library: 10.5.0(supports-color@7.2.0)
+      google-auth-library: 10.5.0
       google-logging-utils: 1.1.3
       node-fetch: 3.3.2
       object-hash: 3.0.0
       proto3-json-serializer: 3.0.4
       protobufjs: 7.6.5
-      retry-request: 8.0.4(supports-color@7.2.0)
+      retry-request: 8.0.4
       rimraf: 5.0.10
     transitivePeerDependencies:
       - supports-color
@@ -7434,17 +7346,17 @@ snapshots:
 
   graphemer@1.4.0: {}
 
-  gtoken@7.1.0(supports-color@7.2.0):
+  gtoken@7.1.0:
     dependencies:
-      gaxios: 6.7.1(supports-color@7.2.0)
+      gaxios: 6.7.1
       jws: 4.0.1
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  gtoken@8.0.0(supports-color@7.2.0):
+  gtoken@8.0.0:
     dependencies:
-      gaxios: 7.3.1(supports-color@7.2.0)
+      gaxios: 7.3.1
       jws: 4.0.1
     transitivePeerDependencies:
       - supports-color
@@ -7512,32 +7424,32 @@ snapshots:
       statuses: 2.0.2
       toidentifier: 1.0.1
 
-  http-proxy-agent@5.0.0(supports-color@7.2.0):
+  http-proxy-agent@5.0.0:
     dependencies:
       '@tootallnate/once': 2.0.1
-      agent-base: 6.0.2(supports-color@7.2.0)
-      debug: 4.4.3(supports-color@7.2.0)
+      agent-base: 6.0.2
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
-  http-proxy-agent@7.0.2(supports-color@7.2.0):
+  http-proxy-agent@7.0.2:
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@5.0.1(supports-color@7.2.0):
+  https-proxy-agent@5.0.1:
     dependencies:
-      agent-base: 6.0.2(supports-color@7.2.0)
-      debug: 4.4.3(supports-color@7.2.0)
+      agent-base: 6.0.2
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@7.0.6(supports-color@7.2.0):
+  https-proxy-agent@7.0.6:
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
 
@@ -7757,12 +7669,6 @@ snapshots:
       has-symbols: 1.1.0
       set-function-name: 2.0.2
 
-  jackspeak@3.4.3:
-    dependencies:
-      '@isaacs/cliui': 8.0.2
-    optionalDependencies:
-      '@pkgjs/parseargs': 0.11.0
-
   js-base64@3.9.3: {}
 
   js-tokens@10.0.0: {}
@@ -7871,8 +7777,6 @@ snapshots:
     dependencies:
       js-tokens: 4.0.0
 
-  lru-cache@10.4.3: {}
-
   lz-string@1.5.0: {}
 
   magic-string@0.30.21:
@@ -7924,17 +7828,16 @@ snapshots:
 
   mime@3.0.0: {}
 
+  minimatch@11.0.18:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.9
+      brace-expansion: 5.1.6
+
   minimatch@3.1.5:
     dependencies:
       brace-expansion: 1.1.21
 
-  minimatch@9.0.9:
-    dependencies:
-      brace-expansion: 2.1.8
-
   minimist@1.2.8: {}
-
-  minipass@7.1.3: {}
 
   mkdirp@1.0.4: {}
 
@@ -8106,8 +8009,6 @@ snapshots:
 
   p-try@2.2.0: {}
 
-  package-json-from-dist@1.0.1: {}
-
   package-manager-detector@0.2.11:
     dependencies:
       quansync: 0.2.11
@@ -8137,10 +8038,7 @@ snapshots:
 
   path-parse@1.0.7: {}
 
-  path-scurry@1.11.1:
-    dependencies:
-      lru-cache: 10.4.3
-      minipass: 7.1.3
+  path-scurry@4.1.4: {}
 
   path-to-regexp@0.1.13: {}
 
@@ -8432,19 +8330,19 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  retry-request@7.0.2(supports-color@7.2.0):
+  retry-request@7.0.2:
     dependencies:
       '@types/request': 2.48.13
       extend: 3.0.2
-      teeny-request: 9.0.0(supports-color@7.2.0)
+      teeny-request: 9.0.0
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  retry-request@8.0.4(supports-color@7.2.0):
+  retry-request@8.0.4:
     dependencies:
       extend: 3.0.2
-      teeny-request: 10.1.4(supports-color@7.2.0)
+      teeny-request: 10.1.4
     transitivePeerDependencies:
       - supports-color
 
@@ -8462,7 +8360,7 @@ snapshots:
 
   rimraf@5.0.10:
     dependencies:
-      glob: 10.5.0
+      glob: 15.0.8
 
   rollup@4.62.4:
     dependencies:
@@ -8555,9 +8453,9 @@ snapshots:
 
   semver@7.8.5: {}
 
-  send@0.19.2(supports-color@7.2.0):
+  send@0.19.2:
     dependencies:
-      debug: 2.6.9(supports-color@7.2.0)
+      debug: 2.6.9
       depd: 2.0.0
       destroy: 1.2.0
       encodeurl: 2.0.0
@@ -8573,12 +8471,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  serve-static@1.16.3(supports-color@7.2.0):
+  serve-static@1.16.3:
     dependencies:
       encodeurl: 2.0.0
       escape-html: 1.0.3
       parseurl: 1.3.3
-      send: 0.19.2(supports-color@7.2.0)
+      send: 0.19.2
     transitivePeerDependencies:
       - supports-color
 
@@ -8713,12 +8611,6 @@ snapshots:
       is-fullwidth-code-point: 3.0.0
       strip-ansi: 6.0.1
 
-  string-width@5.1.2:
-    dependencies:
-      eastasianwidth: 0.2.0
-      emoji-regex: 9.2.2
-      strip-ansi: 7.2.0
-
   string.prototype.matchall@4.0.12:
     dependencies:
       call-bind: 1.0.9
@@ -8779,10 +8671,6 @@ snapshots:
     dependencies:
       ansi-regex: 5.0.1
 
-  strip-ansi@7.2.0:
-    dependencies:
-      ansi-regex: 6.6.0
-
   strip-bom@3.0.0: {}
 
   strip-json-comments@2.0.1: {}
@@ -8811,22 +8699,22 @@ snapshots:
 
   tabbable@6.5.0: {}
 
-  teeny-request@10.1.4(supports-color@7.2.0):
+  teeny-request@10.1.4:
     dependencies:
-      http-proxy-agent: 7.0.2(supports-color@7.2.0)
-      https-proxy-agent: 7.0.6(supports-color@7.2.0)
+      http-proxy-agent: 7.0.2
+      https-proxy-agent: 7.0.6
       node-fetch: 3.3.2
       stream-events: 1.0.5
     transitivePeerDependencies:
       - supports-color
 
-  teeny-request@9.0.0(supports-color@7.2.0):
+  teeny-request@9.0.0:
     dependencies:
-      http-proxy-agent: 5.0.0(supports-color@7.2.0)
-      https-proxy-agent: 5.0.1(supports-color@7.2.0)
+      http-proxy-agent: 5.0.0
+      https-proxy-agent: 5.0.1
       node-fetch: 2.7.0
       stream-events: 1.0.5
-      uuid: 9.0.1
+      uuid: 14.0.3
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -9005,7 +8893,7 @@ snapshots:
 
   utils-merge@1.0.1: {}
 
-  uuid@9.0.1: {}
+  uuid@14.0.3: {}
 
   v8-compile-cache-lib@3.0.1: {}
 
@@ -9016,27 +8904,27 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-static-copy@2.3.2(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0)):
+  vite-plugin-static-copy@2.3.2(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
       chokidar: 3.6.0
       fast-glob: 3.3.3
       fs-extra: 11.4.0
       p-map: 7.0.6
       picocolors: 1.1.1
-      vite: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
 
-  vite-tsconfig-paths@5.1.4(supports-color@7.2.0)(typescript@5.5.4)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0)):
+  vite-tsconfig-paths@5.1.4(typescript@5.5.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
-      debug: 4.4.3(supports-color@7.2.0)
+      debug: 4.4.3
       globrex: 0.1.2
       tsconfck: 3.1.6(typescript@5.5.4)
     optionalDependencies:
-      vite: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite@6.4.5(@types/node@24.13.3)(sass@1.102.0):
+  vite@6.4.5(@types/node@25.9.13)(sass@1.102.0):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -9045,14 +8933,14 @@ snapshots:
       rollup: 4.62.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.13.3
+      '@types/node': 25.9.13
       fsevents: 2.3.3
       sass: 1.102.0
 
-  vitest@4.1.12(@types/node@24.13.3)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0)):
+  vitest@4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.5(@types/node@24.13.3)(sass@1.102.0))
+      '@vitest/mocker': 4.1.12(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -9069,10 +8957,10 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 6.4.5(@types/node@24.13.3)(sass@1.102.0)
+      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 24.13.3
+      '@types/node': 25.9.13
       '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
       happy-dom: 21.0.4
     transitivePeerDependencies:
@@ -9152,12 +9040,6 @@ snapshots:
       ansi-styles: 4.3.0
       string-width: 4.2.3
       strip-ansi: 6.0.1
-
-  wrap-ansi@8.1.0:
-    dependencies:
-      ansi-styles: 6.2.3
-      string-width: 5.1.2
-      strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
 
