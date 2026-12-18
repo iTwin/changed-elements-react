@@ -162,7 +162,7 @@ describe("VersionCompareTiles Provider", () => {
       ...fakeViewport,
       view,
       onViewportChanged: { addListener: (fn: typeof onChanged) => { onChanged = fn; return () => { }; } },
-      perModelCategoryVisibility: { [Symbol.iterator]: () => primaryPerModel[Symbol.iterator]() },
+      primaryIModelRef: { perModelCategoryVisibility: { [Symbol.iterator]: () => primaryPerModel[Symbol.iterator]() } },
       dropFeatureOverrideProvider() { },
       dropTiledGraphicsProvider() { },
     };

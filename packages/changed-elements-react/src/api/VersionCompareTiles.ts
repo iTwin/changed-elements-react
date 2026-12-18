@@ -376,7 +376,8 @@ export class Provider
 
     const toKey = (entry: { modelId: string; categoryId: string; visible: boolean; }) =>
       `${entry.modelId}/${entry.categoryId}/${entry.visible}`;
-    const wanted = new Set([...this.viewport.perModelCategoryVisibility].map(toKey));
+    const primary = this.viewport.primaryIModelRef.perModelCategoryVisibility;
+    const wanted = new Set([...primary].map(toKey));
     const linked = this._linkedRef.perModelCategoryVisibility;
     const current = [...linked].map(toKey);
     // Changing the linked overrides raises viewedCategoriesPerModel again, so only write when they differ
@@ -385,7 +386,7 @@ export class Provider
     }
 
     linked.clearOverrides();
-    for (const { modelId, categoryId, visible } of this.viewport.perModelCategoryVisibility) {
+    for (const { modelId, categoryId, visible } of primary) {
       linked.setOverride(
         modelId,
         categoryId,
@@ -415,7 +416,11 @@ export class Provider
       }
 
       // Show deleted categories in viewport
-      vp.changeCategoryDisplay(data.deletedCategories, true, true);
+      vp.primaryIModelRef.changeCategoryDisplay({
+        categories: data.deletedCategories,
+        display: true,
+        enableAllSubCategories: true,
+      });
 
       return new Provider(
         vp,
@@ -726,7 +731,7 @@ export class Provider
   private _setNeverDrawn(vp: Viewport, ids: Id64Arg): void {
     const allIds = this.updateIdSet(ids, this._internalNeverDrawn);
     if (allIds) {
-      vp.setNeverDrawn(allIds);
+      setSetContents(vp.primaryIModelRef.neverDrawnElements, allIds);
     }
   }
 
@@ -738,7 +743,8 @@ export class Provider
   private _setAlwaysDrawn(vp: Viewport, ids: Id64Arg): void {
     const allIds = this.updateIdSet(ids, this._internalAlwaysDrawn);
     if (allIds) {
-      vp.setAlwaysDrawn(allIds, this._exclusive);
+      setSetContents(vp.primaryIModelRef.alwaysDrawnElements, allIds);
+      vp.primaryIModelRef.isAlwaysDrawnExclusive = this._exclusive;
     }
   }
 
@@ -872,20 +878,14 @@ export class Provider
     this._internalAlwaysDrawn = new Set<Id64String>();
     this._exclusive = false;
 
-    this.viewport.clearAlwaysDrawn();
-    this.viewport.clearNeverDrawn();
+    clearAlwaysAndNeverDrawn(this.viewport);
 
     this.updateOptions(this._options);
   }
 
   /** Get never drawn without the internal never drawn */
   public getNeverDrawn(): Set<string> {
-    const neverDrawn = this.viewport.neverDrawn;
-    if (!neverDrawn) {
-      return new Set<string>();
-    }
-
-    const array = [...neverDrawn].filter((id: string) => !this._internalNeverDrawn.has(id));
+    const array = [...this.viewport.primaryIModelRef.neverDrawnElements].filter((id: string) => !this._internalNeverDrawn.has(id));
     return new Set(array);
   }
 
@@ -933,6 +933,13 @@ export class Provider
 }
 
 /** Replaces the contents of `target` with `ids`, touching only the differences so an unchanged set raises no events. */
+function clearAlwaysAndNeverDrawn(vp: Viewport): void {
+  const ref = vp.primaryIModelRef;
+  ref.alwaysDrawnElements.clear();
+  ref.isAlwaysDrawnExclusive = false;
+  ref.neverDrawnElements.clear();
+}
+
 function setSetContents(target: Set<string>, ids: Iterable<string>): void {
   const wanted = new Set(ids);
   for (const id of [...target]) {
@@ -1014,7 +1021,7 @@ export async function enableVersionComparisonDisplay(
   if (provider && cachedPerModelCategoryProps) {
     cachedPerModelCategoryProps.forEach(
       (prop: PerModelCategoryVisibilityProps) => {
-        vp.perModelCategoryVisibility.setOverride(
+        vp.primaryIModelRef.perModelCategoryVisibility.setOverride(
           prop.modelId,
           prop.categoryId,
           prop.visible
@@ -1039,8 +1046,7 @@ export async function disableVersionComparisonDisplay(vp: Viewport): Promise<voi
     cachedPerModelCategoryProps = undefined;
     existing.dispose();
     // BF: #173681: Clear the always/never drawn
-    vp.clearAlwaysDrawn();
-    vp.clearNeverDrawn();
+    clearAlwaysAndNeverDrawn(vp);
   }
 }
 
@@ -1076,7 +1082,7 @@ export function cacheVersionComparisonDisplayProvider(vp: Viewport): void {
   ) {
     cachedProviderProps = existing.toJSON();
     cachedPerModelCategoryProps = [];
-    for (const override of vp.perModelCategoryVisibility) {
+    for (const override of vp.primaryIModelRef.perModelCategoryVisibility) {
       cachedPerModelCategoryProps.push({
         modelId: override.modelId,
         categoryId: override.categoryId,
