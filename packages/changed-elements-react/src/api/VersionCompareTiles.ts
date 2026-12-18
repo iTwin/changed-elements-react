@@ -3,7 +3,7 @@
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
 import { BeEvent, DbOpcode, Id64, type Id64Arg, type Id64Set, type Id64String } from "@itwin/core-bentley";
-import { FeatureAppearance, RgbColor, type EmphasizeElementsProps, type RgbColorProps } from "@itwin/core-common";
+import { FeatureAppearance, RgbColor, type DisplayStyleSettings, type EmphasizeElementsProps, type RgbColorProps } from "@itwin/core-common";
 import {
   ChangeFlags, FeatureSymbology, IModelConnection, PerModelCategoryVisibility, TileTreeReference, Viewport, ViewState2d,
   type FeatureOverrideProvider, type IModelDisplayReferenceFeatureOverrideProvider, type SpatialIModelDisplayReference,
@@ -126,6 +126,9 @@ export class Provider
   implements TiledGraphicsProvider, FeatureOverrideProvider {
   private readonly _trees: SpatialModelTileTrees | undefined;
   private _linkedRef: SpatialIModelDisplayReference | undefined;
+  /** The display style settings whose subcategory overrides are being forwarded to the linked reference. */
+  private _watchedStyle: DisplayStyleSettings | undefined;
+  private _stopWatchingStyle: (() => void) | undefined;
   private readonly _linkedRefOverrides: IModelDisplayReferenceFeatureOverrideProvider = {
     addFeatureOverrides: (overrides) => { this.initOverrides(overrides); },
   };
@@ -346,9 +349,13 @@ export class Provider
     });
     this._linkedRef.featureOverrideProviders.add(this._linkedRefOverrides);
     this.syncLinkedPerModelCategoryVisibility();
+    this.watchSubCategoryOverrides();
   }
 
   private unlinkTargetIModel(): void {
+    this._stopWatchingStyle?.();
+    this._stopWatchingStyle = undefined;
+    this._watchedStyle = undefined;
     this._linkedRef?.parent.unlink(this._linkedRef);
     this._linkedRef = undefined;
   }
@@ -393,6 +400,31 @@ export class Provider
         visible ? PerModelCategoryVisibility.Override.Show : PerModelCategoryVisibility.Override.Hide,
       );
     }
+  }
+
+  /**
+   * Forwards the view's subcategory overrides (e.g. hidden subcategories) to the linked secondary iModel, which keeps its own.
+   * Copies them when linking or when the display style is replaced, then forwards each change. Subcategory ids are shared
+   * by both versions of the iModel.
+   */
+  private watchSubCategoryOverrides(): void {
+    const settings = this.viewport.view.displayStyle.settings;
+    if (!this._linkedRef || settings === this._watchedStyle) {
+      return;
+    }
+
+    this._stopWatchingStyle?.();
+    this._watchedStyle = settings;
+    const linked = this._linkedRef.subCategoryOverrides;
+    linked.clear();
+    linked.setAll(settings.subCategoryOverrides);
+    this._stopWatchingStyle = settings.onSubCategoryOverridesChanged.addListener((id, ovr) => {
+      if (ovr) {
+        linked.set(id, ovr);
+      } else {
+        linked.delete(id);
+      }
+    });
   }
 
   /**
@@ -672,6 +704,11 @@ export class Provider
 
     if (flags.viewedCategoriesPerModel) {
       this.syncLinkedPerModelCategoryVisibility();
+    }
+
+    // Raised (among others) when the display style is replaced
+    if (flags.displayStyle) {
+      this.watchSubCategoryOverrides();
     }
 
     if (flags.viewedModels && !this._linkedRef) {

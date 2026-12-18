@@ -2,7 +2,8 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
-import { DbOpcode } from "@itwin/core-bentley";
+import { DbOpcode, ObservableMap } from "@itwin/core-bentley";
+import { DisplayStyleSettings, SubCategoryOverride } from "@itwin/core-common";
 import { FeatureSymbology, PerModelCategoryVisibility } from "@itwin/core-frontend";
 import { describe, expect, it, vi } from "vitest";
 
@@ -130,10 +131,15 @@ describe("VersionCompareTiles Provider", () => {
       },
       [Symbol.iterator]: () => linkedPerModel.entries[Symbol.iterator](),
     };
+    const hidden = SubCategoryOverride.fromJSON({ invisible: true });
+    const style = { settings: new DisplayStyleSettings({}) };
+    style.settings.subCategoryOverrides.set("0xs1", hidden);
+    const linkedSubCategories = new ObservableMap([["0xs9", hidden]]);
     const linkedRef = {
       viewedModels: new Set<string>(),
       viewedCategories: new Set<string>(),
       perModelCategoryVisibility: linkedPerModel,
+      subCategoryOverrides: linkedSubCategories,
       featureOverrideProviders: new Set(),
       invalidateSymbologyOverrides: vi.fn(),
       parent: { unlink: vi.fn() },
@@ -156,6 +162,7 @@ describe("VersionCompareTiles Provider", () => {
         addCategories: (ids: Set<string>) => ids.forEach((id) => viewedCategories.add(id)),
       },
       iModelRefs: { link },
+      displayStyle: style,
     };
     let onChanged: (vp: unknown, flags: object) => void = () => { };
     const vp = {
@@ -193,11 +200,31 @@ describe("VersionCompareTiles Provider", () => {
     onChanged(vp, { viewedCategoriesPerModel: true });
     expect(linkedPerModel.clearOverrides).not.toHaveBeenCalled();
 
+    // Subcategory overrides are copied on link (dropping stale ones), then each change is forwarded
+    expect([...linkedSubCategories]).toEqual([["0xs1", hidden]]);
+    style.settings.subCategoryOverrides.delete("0xs1");
+    style.settings.subCategoryOverrides.set("0xs2", hidden);
+    expect([...linkedSubCategories]).toEqual([["0xs2", hidden]]);
+    const setAll = vi.spyOn(linkedSubCategories, "setAll");
+    onChanged(vp, { displayStyle: true });
+    expect(setAll).not.toHaveBeenCalled();
+
+    // Replacing the display style copies the new style's overrides and stops following the old one
+    const oldSettings = style.settings;
+    style.settings = new DisplayStyleSettings({});
+    style.settings.subCategoryOverrides.set("0xs3", hidden);
+    onChanged(vp, { displayStyle: true });
+    expect([...linkedSubCategories]).toEqual([["0xs3", hidden]]);
+    oldSettings.subCategoryOverrides.set("0xs4", hidden);
+    expect(linkedSubCategories.has("0xs4")).toBe(false);
+
     provider.updateOptions(undefined);
     expect(linkedRef.invalidateSymbologyOverrides).toHaveBeenCalled();
 
     provider.dispose();
     expect(linkedRef.parent.unlink).toHaveBeenCalledWith(linkedRef);
+    style.settings.subCategoryOverrides.set("0xs5", hidden);
+    expect(linkedSubCategories.has("0xs5")).toBe(false);
   });
 
   it("snapshots visibleChangedElems on assignment so later edits to the source array have no effect", () => {
