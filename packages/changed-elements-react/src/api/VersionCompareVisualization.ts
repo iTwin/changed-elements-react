@@ -12,6 +12,7 @@ import { HiliteSetProvider } from "@itwin/presentation-frontend";
 
 import type { ChangedElementEntry } from "./ChangedElementEntryCache.js";
 import { VersionCompareUtils, VersionCompareVerboseMessages } from "./VerboseMessages.js";
+import { VersionCompare } from "./VersionCompare.js";
 import {
   cacheVersionComparisonDisplayProvider, disableVersionComparisonDisplay, enableVersionComparisonDisplay,
   getVersionComparisonAlwaysDrawn, getVersionComparisonNeverDrawn,
@@ -73,7 +74,8 @@ export class VersionCompareVisualizationManager {
    * @param _onViewChanged onViewChanged event used to let the visualization manager know whenever there are view attribute changes
    * @param _wantSecondaryModified Whether to show modified elements from the secondary iModel Connection
    * @param _colorOverrideProvider [optional] Function to provide color overrides for changed elements
-   * @param _wantLinkedIModels [optional] Display the secondary iModel's elements in spatial views through a linked iModel (beta)
+   * @param _wantLinkedIModels [optional] Display the secondary iModel's elements in spatial views through a linked iModel (beta).
+   *                           Defaults to the `wantLinkedIModels` option given to `VersionCompare.initialize`.
    */
   constructor(
     private _targetIModel: IModelConnection,
@@ -96,7 +98,7 @@ export class VersionCompareVisualizationManager {
       wantModified: _wantSecondaryModified,
       emphasized: true,
       colorOverrideProvider: _colorOverrideProvider,
-      wantLinkedIModels: _wantLinkedIModels,
+      wantLinkedIModels: _wantLinkedIModels ?? VersionCompare.manager?.wantLinkedIModels,
     };
     this._currentHiliteSetProvider = HiliteSetProvider.create({
       imodel: this._viewport.iModel,

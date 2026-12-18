@@ -106,7 +106,7 @@ export interface VersionCompareOptions {
   /**
    * Display deleted and modified elements from the target iModel in spatial views through an iTwin.js linked iModel instead
    * of proxy tile trees, so tools that opt in via `LocateOptions.allowExternalIModels` can locate and pick them.
-   * Pass `VersionCompareManager.wantLinkedIModels` to your `VersionCompareVisualizationManager` to apply it.
+   * `VersionCompareVisualizationManager` uses it unless its constructor is given an explicit value.
    * @default false
    * @beta
    */

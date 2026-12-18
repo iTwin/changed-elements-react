@@ -74,7 +74,6 @@ export class AppUiVisualizationHandler implements VisualizationHandler {
         options?.wantTargetModified,
         // Wrap the color override provider to allow customization of coloring via initialization options
         this._manager.getColorOverrideProvider(),
-        this._manager.wantLinkedIModels,
       );
 
       if (options?.focusedSelection) {
