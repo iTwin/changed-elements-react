@@ -339,7 +339,10 @@ export class SideBySideVisualizationManager {
       this._secondaryViewport
     ) {
       const spatialView = this._primaryViewport.view as SpatialViewState;
-      await this._secondaryViewport.addViewedModels(spatialView.modelSelector.models);
+      const secondaryRef = this._secondaryViewport.primaryIModelRef;
+      if (secondaryRef.isSpatial()) {
+        await secondaryRef.addAndLoadViewedModels(spatialView.modelSelector.models);
+      }
     }
   }
 
