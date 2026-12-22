@@ -5,8 +5,8 @@
 import type { TreeNodeItem } from "@itwin/components-react";
 import { BeEvent } from "@itwin/core-bentley";
 import { Presentation, type SelectionChangeEventArgs } from "@itwin/presentation-frontend";
-import { forwardRef, useCallback, useEffect, useRef, type ReactElement } from "react";
-import { FixedSizeList } from "react-window";
+import { forwardRef, useCallback, useEffect, useRef, useState, type ReactElement } from "react";
+import { FixedSizeList, type ListOnItemsRenderedProps } from "react-window";
 import InfiniteLoader from "react-window-infinite-loader";
 
 import { ResizeObserverWrapper } from "../ResizeObserver.js";
@@ -104,11 +104,25 @@ export const ElementsList = forwardRef<HTMLDivElement, ElementsListProps>(
       [props.nodes],
     );
 
+    // Nodes are swapped with a batched setState right before nodesReloaded is raised, so the loader still holds the
+    // old nodes at that point. Clear its cache now and re-check the rendered range once the new nodes are committed,
+    // because the list won't report it again when the range is unchanged (e.g. a short list replaced by another one).
+    const lastRendered = useRef<{ onItemsRendered: (props: ListOnItemsRenderedProps) => void; props: ListOnItemsRenderedProps; }>();
+    const [reloadCount, setReloadCount] = useState(0);
     useEffect(
       () => props.nodesReloaded.addListener(() => {
-        loaderRef.current?.resetloadMoreItemsCache(true);
+        loaderRef.current?.resetloadMoreItemsCache();
+        setReloadCount((count) => count + 1);
       }),
       [props.nodesReloaded],
+    );
+    useEffect(
+      () => {
+        if (reloadCount !== 0 && loaderRef.current && lastRendered.current) {
+          lastRendered.current.onItemsRendered(lastRendered.current.props);
+        }
+      },
+      [reloadCount],
     );
 
     const isItemLoaded = useCallback(
@@ -188,7 +202,10 @@ export const ElementsList = forwardRef<HTMLDivElement, ElementsListProps>(
                     style={{ overflow: "overlay" }}
                     height={size.height}
                     itemCount={props.nodes.length}
-                    onItemsRendered={onItemsRendered}
+                    onItemsRendered={(renderedProps) => {
+                      lastRendered.current = { onItemsRendered, props: renderedProps };
+                      onItemsRendered(renderedProps);
+                    }}
                     itemSize={34}
                     overscanCount={10}
                     width={size.width}

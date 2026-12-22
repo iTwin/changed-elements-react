@@ -172,8 +172,9 @@ const processNamedVersions = async (args: ProcessNamedVersionsArgs) => {
   };
   const namedVersionState: NamedVersionLoaderState = {
     namedVersions: {
-      entries: sortedAndOffsetNamedVersions.map((namedVersion) => ({
+      entries: sortedAndOffsetNamedVersions.map(({ namedVersion, targetChangesetId }) => ({
         version: namedVersion,
+        targetChangesetId,
         state: VersionProcessedState.Verifying,
         jobStatus: initialComparisonJobStatus,
         jobProgress: initialJobProgress,
@@ -251,15 +252,16 @@ const sortAndSetIndexOfNamedVersions = async (namedVersions: NamedVersion[], cur
   if (reversedNamedVersions[0].changesetIndex === currentNamedVersion.changesetIndex) {
     reversedNamedVersions.shift(); //remove current named version
   }
-  // we must offset the named versions , because that changeset is "already applied" to the named version, see this:
+  // Comparisons must start at the changeset after the named version's, because that changeset is "already applied" to
+  // the named version, see this:
   // https://developer.bentley.com/tutorials/changed-elements-api/#221-using-the-api-to-get-changed-elements
   // this assuming latest is current
-  const promises = reversedNamedVersions.map(async (nameVersion) => {
-    nameVersion.changesetIndex = nameVersion.changesetIndex + 1;
-    const changesetId = nameVersion.changesetIndex.toString();
-    const changeSet = await iModelsClient.getChangeset({ iModelId: iModelId, changesetId: changesetId });
-    nameVersion.changesetId = changeSet?.id ?? nameVersion.changesetId;
-    return nameVersion;
+  const promises = reversedNamedVersions.map(async (namedVersion) => {
+    const targetChangeset = await iModelsClient.getChangeset({
+      iModelId: iModelId,
+      changesetId: (namedVersion.changesetIndex + 1).toString(),
+    });
+    return { namedVersion, targetChangesetId: targetChangeset?.id ?? namedVersion.changesetId ?? "" };
   });
 
   return Promise.all(promises);
@@ -289,7 +291,7 @@ const getComparisonJobInfoForNamedVersions = async (args: ProcessChangesetsArgs)
     if (pendingJobsMap.has(`${entry.version.changesetId}-${currentVersionId}`)) {
       const jobStatus: JobStatus = "Processing";
       return {
-        version: entry.version,
+        ...entry,
         state: VersionProcessedState.Processed,
         jobStatus: jobStatus,
         jobProgress: {
@@ -299,7 +301,7 @@ const getComparisonJobInfoForNamedVersions = async (args: ProcessChangesetsArgs)
       };
     }
     return {
-      version: entry.version,
+      ...entry,
       state: VersionProcessedState.Processed,
       jobStatus: jobStatusAndJobProgress.jobStatus,
       jobProgress: jobStatusAndJobProgress.jobProgress,

@@ -60,7 +60,8 @@ export type ToastComparisonJobCompleteArgs = {
   currentVersion: NamedVersion;
   getToastsEnabled?: () => boolean;
   runOnJobUpdate?: (comparisonEventType: ComparisonJobUpdateType, jobAndNamedVersions?: JobAndNamedVersions) => Promise<void>;
-  iModelsClient: IModelsClient;
+  /** @deprecated No longer used. */
+  iModelsClient?: IModelsClient;
   toaster: Toaster;
 };
 
@@ -92,7 +93,6 @@ export const toastComparisonJobComplete = (args: ToastComparisonJobCompleteArgs)
           currentVersion: args.currentVersion,
           getToastsEnabled: args.getToastsEnabled,
           runOnJobUpdate: args.runOnJobUpdate,
-          iModelsClient: args.iModelsClient,
         });
       },
     },
