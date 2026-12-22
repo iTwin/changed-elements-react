@@ -17,6 +17,7 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   react-router@>=7.0.0 <7.18.5: ^7.18.5
   react-router-dom@>=7.0.0 <7.18.5: ^7.18.5
+  i18next@<26.3.4: '>=26.3.4'
 
 importers:
 
@@ -98,7 +99,7 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-frontend':
         specifier: ^5.16.1
-        version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+        version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-geometry':
         specifier: 5.16.1
         version: 5.16.1
@@ -113,13 +114,13 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-components':
         specifier: ^5.16.4
-        version: 5.16.4(c60a790cd4657111d1006989ecc1611f)
+        version: 5.16.4(f38f3db6ea943c943a59238feb75b050)
       '@itwin/presentation-core-interop':
         specifier: ^1.3.13
         version: 1.3.13(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-frontend':
         specifier: ^5.16.1
-        version: 5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)
+        version: 5.16.1(9c007a74f963d2de91d5b38315f88941)
       '@itwin/unified-selection':
         specifier: ^1.8.4
         version: 1.8.4
@@ -146,7 +147,7 @@ importers:
         version: 1.0.9
       '@vitejs/plugin-react-swc':
         specifier: ^3.11.0
-        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
       '@vitest/coverage-v8':
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -175,11 +176,11 @@ importers:
         specifier: ~5.5.4
         version: 5.5.4
       vite:
-        specifier: ^6.4.5
-        version: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+        version: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
 
   packages/test-app-backend:
     dependencies:
@@ -264,7 +265,7 @@ importers:
         version: 4.8.3(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(@types/react@18.3.31)(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/appui-react':
         specifier: ^5.33.2
-        version: 5.33.2(feaa6662fd65c7dd836d6d743ffbf8dd)
+        version: 5.33.2(e09bdfb741652ca62dd62a1b48cc3602)
       '@itwin/changed-elements-react':
         specifier: workspace:*
         version: link:../changed-elements-react
@@ -279,13 +280,13 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-frontend':
         specifier: ^5.16.1
-        version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+        version: 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-geometry':
         specifier: 5.16.1
         version: 5.16.1
       '@itwin/core-i18n':
         specifier: ^5.16.1
-        version: 5.16.1(@itwin/core-bentley@5.16.1)
+        version: 5.16.1(@itwin/core-bentley@5.16.1)(typescript@5.5.4)
       '@itwin/core-orbitgt':
         specifier: ^5.16.1
         version: 5.16.1
@@ -300,10 +301,10 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/imodel-components-react':
         specifier: ^5.33.2
-        version: 5.33.2(430e1cad6704200c5e534f51f564cf8d)
+        version: 5.33.2(00a5f788e9b04b2a327cf987ba747b42)
       '@itwin/imodels-access-frontend':
         specifier: ^6.1.3
-        version: 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))
+        version: 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4))
       '@itwin/imodels-client-management':
         specifier: ^6.2.2
         version: 6.2.2
@@ -327,19 +328,19 @@ importers:
         version: 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-components':
         specifier: ^5.16.4
-        version: 5.16.4(a187578f51d534bad35d8f2a6271fb1a)
+        version: 5.16.4(9616cd33c4953c20f540737f3bfa9601)
       '@itwin/presentation-core-interop':
         specifier: ^1.3.13
         version: 1.3.13(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-frontend':
         specifier: ^5.16.1
-        version: 5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)
+        version: 5.16.1(9c007a74f963d2de91d5b38315f88941)
       '@itwin/presentation-shared':
         specifier: ^1.2.19
         version: 1.2.19
       '@itwin/tree-widget-react':
         specifier: ^3.18.0
-        version: 3.18.0(bfd1c311c266dc7dcf1818ae2a8854d2)
+        version: 3.18.0(9b4510ea2c79daaeb4ec99d868b924c8)
       '@itwin/unified-selection':
         specifier: ^1.8.4
         version: 1.8.4
@@ -360,7 +361,7 @@ importers:
         version: 7.1.34
       '@vitejs/plugin-react-swc':
         specifier: ^3.11.0
-        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+        version: 3.11.0(@swc/helpers@0.5.23)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
       dotenv-flow:
         specifier: ^3.3.0
         version: 3.3.0
@@ -389,14 +390,14 @@ importers:
         specifier: ~5.5.4
         version: 5.5.4
       vite:
-        specifier: ^6.4.5
-        version: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
       vite-plugin-static-copy:
         specifier: ^2.3.2
-        version: 2.3.2(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+        version: 2.3.2(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
       vite-tsconfig-paths:
         specifier: ^5.1.4
-        version: 5.1.4(typescript@5.5.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+        version: 5.1.4(typescript@5.5.4)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
 
 packages:
 
@@ -455,12 +456,16 @@ packages:
     resolution: {integrity: sha512-bttzuhQiCIwrkzjPDA+AtAR7dg19L/CC6ztcqJ5LfvWpXuys9mHp0UQ0udYnoUvv9SCT9KTR5kqFvFr0e6k0lQ==}
     engines: {node: '>=22.0.0'}
 
-  '@babel/code-frame@7.29.7':
-    resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
+  '@babel/code-frame@7.29.20':
+    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-string-parser@7.29.7':
     resolution: {integrity: sha512-Pb5ijPrZ89GDH8223L4UP8i6QApWxs04RbPQJTeWDV0/keR2E36MeKnyr6LYmUUvqRRI+Iv87SuF1W6ErINzYw==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@7.29.20':
+    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-identifier@7.29.7':
@@ -472,8 +477,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/runtime@7.29.10':
-    resolution: {integrity: sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==}
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -2845,8 +2850,14 @@ packages:
     resolution: {integrity: sha512-AwcMCsyzucO7puxbqlGARIkmV4DD4wjC6hOEBq6u8x1f+3CGT5kQGmXPIYsV/r48WCBAyWT+TK4gmCz0bx3lNg==}
     engines: {node: '>=18'}
 
-  i18next@21.10.0:
-    resolution: {integrity: sha512-YeuIBmFsGjUfO3qBmMOc0rQaun4mIpGKET5WDwvu8lU7gvwpcariZLNtL0Fzj+zazcHUrlXHiptcFhBMFaxzfg==}
+  i18next@27.2.16:
+    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   iconv-lite@0.4.24:
     resolution: {integrity: sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==}
@@ -3527,8 +3538,8 @@ packages:
     resolution: {integrity: sha512-E1sbAYg3aEbXrq0n1ojJkRHQJGE1kaE/O6GLA94y8rnJBfgvOPTOd1b9hOceQK1FFZI9qMh1vBERCyO2ifubcw==}
     engines: {node: '>=18'}
 
-  protobufjs@7.6.5:
-    resolution: {integrity: sha512-/FPD0nUc9jH6rfFjji9IBqOz4pcSE3CsT1m7Ep6Mdb0LxSUMj8hgl6GomOvZzpNpAqqGaXA0P3VSrZLFzIhQrw==}
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
 
   proxy-addr@2.0.8:
@@ -3803,16 +3814,16 @@ packages:
   section-iterator@2.0.0:
     resolution: {integrity: sha512-xvTNwcbeDayXotnV32zLb3duQsP+4XosHpb/F+tu6VzEZFmIjzPdNk6/O+QOOx5XTh08KL2ufdXeCO33p380pQ==}
 
-  semver@5.7.2:
-    resolution: {integrity: sha512-cBznnQ9KjJqU67B52RMC65CMarK2600WFnbkcaiwWq3xy/5haFJlshgnpjovMVJ+Hff49d8GEn0b87C5pDQ10g==}
+  semver@5.7.3:
+    resolution: {integrity: sha512-kM18BPOqTi0+TB68703/GJRpAML5Me+IDQsR1J26YB3EFKKNEyHIVZuWDX7+WKQB3tHwDwgk24BfhdpWUbytvQ==}
     hasBin: true
 
-  semver@6.3.1:
-    resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
+  semver@6.3.2:
+    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
 
-  semver@7.8.5:
-    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -4230,8 +4241,8 @@ packages:
       vite:
         optional: true
 
-  vite@6.4.5:
-    resolution: {integrity: sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==}
+  vite@6.4.6:
+    resolution: {integrity: sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
     peerDependencies:
@@ -4552,13 +4563,15 @@ snapshots:
       - '@azure/core-client'
       - supports-color
 
-  '@babel/code-frame@7.29.7':
+  '@babel/code-frame@7.29.20':
     dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
+      '@babel/helper-validator-identifier': 7.29.20
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
   '@babel/helper-string-parser@7.29.7': {}
+
+  '@babel/helper-validator-identifier@7.29.20': {}
 
   '@babel/helper-validator-identifier@7.29.7': {}
 
@@ -4566,7 +4579,7 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.8
 
-  '@babel/runtime@7.29.10': {}
+  '@babel/runtime@7.29.20': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -4595,7 +4608,7 @@ snapshots:
       outdent: 0.5.0
       prettier: 2.8.8
       resolve-from: 5.0.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/assemble-release-plan@6.0.10':
     dependencies:
@@ -4604,7 +4617,7 @@ snapshots:
       '@changesets/should-skip-package': 0.1.2
       '@changesets/types': 6.1.0
       '@manypkg/get-packages': 1.1.3
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/changelog-git@0.2.1':
     dependencies:
@@ -4635,7 +4648,7 @@ snapshots:
       package-manager-detector: 0.2.11
       picocolors: 1.1.1
       resolve-from: 5.0.0
-      semver: 7.8.5
+      semver: 7.8.6
       spawndamnit: 3.0.1
       term-size: 2.2.1
     transitivePeerDependencies:
@@ -4661,7 +4674,7 @@ snapshots:
       '@changesets/types': 6.1.0
       '@manypkg/get-packages': 1.1.3
       picocolors: 1.1.1
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/get-release-plan@4.0.16':
     dependencies:
@@ -4914,7 +4927,7 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       yargs: 17.7.3
 
   '@humanwhocodes/config-array@0.13.0':
@@ -4988,17 +5001,17 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@itwin/appui-react@5.33.2(feaa6662fd65c7dd836d6d743ffbf8dd)':
+  '@itwin/appui-react@5.33.2(e09bdfb741652ca62dd62a1b48cc3602)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
-      '@itwin/imodel-components-react': 5.33.2(430e1cad6704200c5e534f51f564cf8d)
+      '@itwin/imodel-components-react': 5.33.2(00a5f788e9b04b2a327cf987ba747b42)
       '@itwin/itwinui-icons-react': 2.11.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-illustrations-react': 2.1.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-react': 3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
@@ -5071,7 +5084,7 @@ snapshots:
       json5: 2.2.3
       linebreak: 1.1.0
       multiparty: 4.3.0
-      semver: 7.8.5
+      semver: 7.8.6
       touch: 3.1.1
       ws: 7.5.14
     transitivePeerDependencies:
@@ -5091,13 +5104,13 @@ snapshots:
       flatbuffers: 1.12.0
       js-base64: 3.9.3
 
-  '@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))':
+  '@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
       '@itwin/core-geometry': 5.16.1
-      '@itwin/core-i18n': 5.16.1(@itwin/core-bentley@5.16.1)
+      '@itwin/core-i18n': 5.16.1(@itwin/core-bentley@5.16.1)(typescript@5.5.4)
       '@itwin/core-orbitgt': 5.16.1
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
@@ -5108,18 +5121,22 @@ snapshots:
       dompurify: 3.5.1
       fuse.js: 3.6.1
       wms-capabilities: 0.6.0
+    transitivePeerDependencies:
+      - typescript
 
   '@itwin/core-geometry@5.16.1':
     dependencies:
       '@itwin/core-bentley': 5.16.1
       flatbuffers: 1.12.0
 
-  '@itwin/core-i18n@5.16.1(@itwin/core-bentley@5.16.1)':
+  '@itwin/core-i18n@5.16.1(@itwin/core-bentley@5.16.1)(typescript@5.5.4)':
     dependencies:
       '@itwin/core-bentley': 5.16.1
-      i18next: 21.10.0
+      i18next: 27.2.16(typescript@5.5.4)
       i18next-browser-languagedetector: 6.1.8
       i18next-http-backend: 4.1.2
+    transitivePeerDependencies:
+      - typescript
 
   '@itwin/core-orbitgt@5.16.1': {}
 
@@ -5187,13 +5204,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@itwin/imodel-components-react@5.33.2(430e1cad6704200c5e534f51f564cf8d)':
+  '@itwin/imodel-components-react@5.33.2(00a5f788e9b04b2a327cf987ba747b42)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
@@ -5204,13 +5221,13 @@ snapshots:
       react-dom: 18.0.0(react@18.3.1)
       ts-key-enum: 2.0.13
 
-  '@itwin/imodel-components-react@5.33.2(670936cd4fa9efe2e9389003bdea23ad)':
+  '@itwin/imodel-components-react@5.33.2(65a22fb228697824bb8821a35f6c4123)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-geometry': 5.16.1
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -5245,10 +5262,10 @@ snapshots:
       '@itwin/core-bentley': 5.16.1
       '@itwin/imodels-client-management': 6.2.2
 
-  '@itwin/imodels-access-frontend@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))))':
+  '@itwin/imodels-access-frontend@6.1.3(@itwin/core-bentley@5.16.1)(@itwin/core-frontend@5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4))':
     dependencies:
       '@itwin/core-bentley': 5.16.1
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/imodels-access-common': 6.1.3(@itwin/core-bentley@5.16.1)(@itwin/imodels-client-management@6.2.2)
       '@itwin/imodels-client-management': 6.2.2
     transitivePeerDependencies:
@@ -5382,7 +5399,7 @@ snapshots:
       object-hash: 1.3.1
       rxjs: 7.8.2
       rxjs-for-await: 1.0.0(rxjs@7.8.2)
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@itwin/presentation-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))':
     dependencies:
@@ -5392,23 +5409,23 @@ snapshots:
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
       '@itwin/presentation-shared': 1.2.24
 
-  '@itwin/presentation-components@5.16.4(a187578f51d534bad35d8f2a6271fb1a)':
+  '@itwin/presentation-components@5.16.4(9616cd33c4953c20f540737f3bfa9601)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
-      '@itwin/imodel-components-react': 5.33.2(430e1cad6704200c5e534f51f564cf8d)
+      '@itwin/imodel-components-react': 5.33.2(00a5f788e9b04b2a327cf987ba747b42)
       '@itwin/itwinui-icons-react': 2.11.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-illustrations-react': 2.1.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-react': 3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/presentation-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-core-interop': 1.3.13(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
-      '@itwin/presentation-frontend': 5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)
+      '@itwin/presentation-frontend': 5.16.1(9c007a74f963d2de91d5b38315f88941)
       '@itwin/presentation-shared': 1.2.19
       '@itwin/unified-selection': 1.8.4
       classnames: 2.5.1
@@ -5424,23 +5441,23 @@ snapshots:
     transitivePeerDependencies:
       - '@itwin/core-geometry'
 
-  '@itwin/presentation-components@5.16.4(c60a790cd4657111d1006989ecc1611f)':
+  '@itwin/presentation-components@5.16.4(f38f3db6ea943c943a59238feb75b050)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/core-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
-      '@itwin/imodel-components-react': 5.33.2(670936cd4fa9efe2e9389003bdea23ad)
+      '@itwin/imodel-components-react': 5.33.2(65a22fb228697824bb8821a35f6c4123)
       '@itwin/itwinui-icons-react': 2.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-illustrations-react': 2.1.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-react': 3.21.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@itwin/presentation-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
       '@itwin/presentation-core-interop': 1.3.13(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
-      '@itwin/presentation-frontend': 5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)
+      '@itwin/presentation-frontend': 5.16.1(9c007a74f963d2de91d5b38315f88941)
       '@itwin/presentation-shared': 1.2.19
       '@itwin/unified-selection': 1.8.4
       classnames: 2.5.1
@@ -5466,11 +5483,11 @@ snapshots:
       '@itwin/presentation-shared': 1.2.19
       rxjs: 7.8.2
 
-  '@itwin/presentation-frontend@5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)':
+  '@itwin/presentation-frontend@5.16.1(9c007a74f963d2de91d5b38315f88941)':
     dependencies:
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/core-quantity': 5.16.1(@itwin/core-bentley@5.16.1)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
       '@itwin/presentation-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
@@ -5512,22 +5529,22 @@ snapshots:
     dependencies:
       '@itwin/core-bentley': 5.16.1
 
-  '@itwin/tree-widget-react@3.18.0(bfd1c311c266dc7dcf1818ae2a8854d2)':
+  '@itwin/tree-widget-react@3.18.0(9b4510ea2c79daaeb4ec99d868b924c8)':
     dependencies:
       '@itwin/appui-abstract': 5.16.1(@itwin/core-bentley@5.16.1)
-      '@itwin/appui-react': 5.33.2(feaa6662fd65c7dd836d6d743ffbf8dd)
+      '@itwin/appui-react': 5.33.2(e09bdfb741652ca62dd62a1b48cc3602)
       '@itwin/components-react': 5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-react@5.33.2(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/core-bentley': 5.16.1
       '@itwin/core-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1)
-      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))
+      '@itwin/core-frontend': 5.16.1(@itwin/appui-abstract@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-orbitgt@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))(@itwin/ecschema-rpcinterface-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))))(typescript@5.5.4)
       '@itwin/ecschema-metadata': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))
       '@itwin/itwinui-icons-react': 2.11.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-illustrations-react': 2.1.0(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/itwinui-react': 3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/presentation-common': 5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
-      '@itwin/presentation-components': 5.16.4(a187578f51d534bad35d8f2a6271fb1a)
+      '@itwin/presentation-components': 5.16.4(9616cd33c4953c20f540737f3bfa9601)
       '@itwin/presentation-core-interop': 1.3.13(@itwin/core-bentley@5.16.1)(@itwin/core-common@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-geometry@5.16.1))(@itwin/core-geometry@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1))(@itwin/ecschema-metadata@5.16.1(@itwin/core-bentley@5.16.1)(@itwin/core-quantity@5.16.1(@itwin/core-bentley@5.16.1)))
-      '@itwin/presentation-frontend': 5.16.1(5e1df10be6d27f5c7d24c4471f6f98f9)
+      '@itwin/presentation-frontend': 5.16.1(9c007a74f963d2de91d5b38315f88941)
       '@itwin/presentation-hierarchies': 1.7.23
       '@itwin/presentation-hierarchies-react': 1.11.8(@itwin/itwinui-react@3.21.2(react-dom@18.0.0(react@18.3.1))(react@18.3.1))(react-dom@18.0.0(react@18.3.1))(react@18.3.1)
       '@itwin/presentation-shared': 1.2.19
@@ -5906,8 +5923,8 @@ snapshots:
 
   '@testing-library/dom@10.4.0':
     dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.10
+      '@babel/code-frame': 7.29.20
+      '@babel/runtime': 7.29.20
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       chalk: 4.1.2
@@ -6116,7 +6133,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.5
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.5.4)
     optionalDependencies:
       typescript: 5.5.4
@@ -6149,11 +6166,11 @@ snapshots:
 
   '@ungap/structured-clone@1.3.3': {}
 
-  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.23)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))':
+  '@vitejs/plugin-react-swc@3.11.0(@swc/helpers@0.5.23)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))':
     dependencies:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@swc/core': 1.16.1(@swc/helpers@0.5.23)
-      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+      vite: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
     transitivePeerDependencies:
       - '@swc/helpers'
 
@@ -6169,7 +6186,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+      vitest: 4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -6180,13 +6197,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))':
+  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+      vite: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6553,7 +6570,7 @@ snapshots:
     dependencies:
       nice-try: 1.0.5
       path-key: 2.0.1
-      semver: 5.7.2
+      semver: 5.7.3
       shebang-command: 1.2.0
       which: 1.3.1
 
@@ -6879,7 +6896,7 @@ snapshots:
       object.values: 1.2.1
       prop-types: 15.8.1
       resolve: 2.0.0-next.7
-      semver: 6.3.1
+      semver: 6.3.2
       string.prototype.matchall: 4.0.12
       string.prototype.repeat: 1.0.0
 
@@ -7356,7 +7373,7 @@ snapshots:
       node-fetch: 3.3.2
       object-hash: 3.0.0
       proto3-json-serializer: 3.0.4
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       retry-request: 8.0.4
       rimraf: 5.0.10
     transitivePeerDependencies:
@@ -7483,13 +7500,13 @@ snapshots:
 
   i18next-browser-languagedetector@6.1.8:
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 7.29.20
 
   i18next-http-backend@4.1.2: {}
 
-  i18next@21.10.0:
-    dependencies:
-      '@babel/runtime': 7.29.10
+  i18next@27.2.16(typescript@5.5.4):
+    optionalDependencies:
+      typescript: 5.5.4
 
   iconv-lite@0.4.24:
     dependencies:
@@ -7819,7 +7836,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   make-error@1.3.6: {}
 
@@ -7899,7 +7916,7 @@ snapshots:
       array.prototype.flatmap: 1.3.3
       es-errors: 1.3.0
       object.entries: 1.1.9
-      semver: 6.3.1
+      semver: 6.3.2
 
   node-fetch@2.7.0:
     dependencies:
@@ -7915,7 +7932,7 @@ snapshots:
     dependencies:
       hosted-git-info: 2.8.9
       resolve: 1.22.12
-      semver: 5.7.2
+      semver: 5.7.3
       validate-npm-package-license: 3.0.4
 
   normalize-path@3.0.0: {}
@@ -8116,9 +8133,9 @@ snapshots:
 
   proto3-json-serializer@3.0.4:
     dependencies:
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
-  protobufjs@7.6.5:
+  protobufjs@7.6.6:
     dependencies:
       '@protobufjs/aspromise': 1.1.2
       '@protobufjs/base64': 1.1.2
@@ -8473,11 +8490,11 @@ snapshots:
 
   section-iterator@2.0.0: {}
 
-  semver@5.7.2: {}
+  semver@5.7.3: {}
 
-  semver@6.3.1: {}
+  semver@6.3.2: {}
 
-  semver@7.8.5: {}
+  semver@7.8.6: {}
 
   send@0.19.2:
     dependencies:
@@ -8930,27 +8947,27 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-static-copy@2.3.2(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
+  vite-plugin-static-copy@2.3.2(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
       chokidar: 3.6.0
       fast-glob: 3.3.3
       fs-extra: 11.4.0
       p-map: 7.0.6
       picocolors: 1.1.1
-      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+      vite: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
 
-  vite-tsconfig-paths@5.1.4(typescript@5.5.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
+  vite-tsconfig-paths@5.1.4(typescript@5.5.4)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
       debug: 4.4.3
       globrex: 0.1.2
       tsconfck: 3.1.6(typescript@5.5.4)
     optionalDependencies:
-      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+      vite: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite@6.4.5(@types/node@25.9.13)(sass@1.102.0):
+  vite@6.4.6(@types/node@25.9.13)(sass@1.102.0):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -8963,10 +8980,10 @@ snapshots:
       fsevents: 2.3.3
       sass: 1.102.0
 
-  vitest@4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0)):
+  vitest@4.1.12(@types/node@25.9.13)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.5(@types/node@25.9.13)(sass@1.102.0))
+      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@25.9.13)(sass@1.102.0))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -8983,7 +9000,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 6.4.5(@types/node@25.9.13)(sass@1.102.0)
+      vite: 6.4.6(@types/node@25.9.13)(sass@1.102.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 25.9.13
