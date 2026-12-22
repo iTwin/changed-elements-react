@@ -24,7 +24,7 @@ import {
 import { useNamedVersionLoader, type NamedVersionLoaderState } from "../hooks/useNamedVersionLoader.js";
 import type { JobAndNamedVersions, JobStatusAndJobProgress } from "../models/ComparisonJobModels.js";
 import { VersionProcessedState } from "../models/VersionProcessedState.js";
-import type { VersionState } from "../models/VersionState.js";
+import type { TargetVersionState, VersionState } from "../models/VersionState.js";
 import { V2DialogContext, type ComparisonJobUpdateType } from "./VersionCompareDialogProvider.js";
 import { VersionCompareSelectComponent } from "./VersionCompareSelectComponent.js";
 
@@ -98,7 +98,6 @@ export function VersionCompareSelectDialogV2(props: VersionCompareSelectDialogV2
         getIsDisposed,
         getToastsEnabled,
         runOnJobUpdate,
-        iModelsClient,
         toaster,
       });
     }
@@ -108,13 +107,16 @@ export function VersionCompareSelectDialogV2(props: VersionCompareSelectDialogV2
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading]);
   const _handleOk = async (): Promise<void> => {
-    if (comparisonJobClient && result?.namedVersions && targetVersion && currentVersion) {
+    const targetChangesetId = result?.namedVersions.entries
+      .find((entry) => entry.version.id === targetVersion?.id)?.targetChangesetId;
+    if (comparisonJobClient && result?.namedVersions && targetVersion && targetChangesetId !== undefined && currentVersion) {
       const getIsDisposed = () => true;
       props.onClose?.();
       closedDialog();
       VersionCompareUtils.outputVerbose(VersionCompareVerboseMessages.selectDialogClosed);
       const startResult = await createOrRunManagerStartComparisonV2({
         targetVersion: targetVersion,
+        targetChangesetId,
         comparisonJobClient: comparisonJobClient,
         iModelConnection: props.iModelConnection,
         currentVersion: currentVersion,
@@ -123,7 +125,6 @@ export function VersionCompareSelectDialogV2(props: VersionCompareSelectDialogV2
         getDialogOpen,
         getToastsEnabled,
         runOnJobUpdate,
-        iModelsClient,
       });
       if (startResult?.comparisonJob) {
         addRunningJob(createJobId(targetVersion, currentVersion), {
@@ -158,7 +159,6 @@ export function VersionCompareSelectDialogV2(props: VersionCompareSelectDialogV2
           getIsDisposed,
           getToastsEnabled,
           runOnJobUpdate,
-          iModelsClient,
           toaster,
         });
       }
@@ -213,7 +213,10 @@ export function VersionCompareSelectDialogV2(props: VersionCompareSelectDialogV2
 
 //todo refactor all types in this file they are not dry. We want "type" space to be as clean as "value" space.
 type RunStartComparisonV2Args = {
+  /** Version to open the target iModel at. */
   targetVersion: NamedVersion;
+  /** Start changeset for the comparison job, which is the changeset after the target version's own changeset. */
+  targetChangesetId: string;
   comparisonJobClient: IComparisonJobClient;
   iModelConnection: IModelConnection;
   currentVersion: NamedVersion;
@@ -222,7 +225,6 @@ type RunStartComparisonV2Args = {
   getDialogOpen: () => boolean;
   getToastsEnabled: () => boolean;
   runOnJobUpdate: (comparisonJobUpdateType: ComparisonJobUpdateType, jobAndNamedVersions?: JobAndNamedVersions) => Promise<void>;
-  iModelsClient: IModelsClient;
 };
 
 type PostOrRunComparisonJobResult = {
@@ -242,7 +244,7 @@ const createOrRunManagerStartComparisonV2 = async (args: RunStartComparisonV2Arg
         changedElementsClient: args.comparisonJobClient,
         iTwinId: args.iModelConnection?.iTwinId as string,
         iModelId: args.iModelConnection?.iModelId as string,
-        startChangesetId: args.targetVersion.changesetId as string,
+        startChangesetId: args.targetChangesetId,
         endChangesetId: args.currentVersion.changesetId as string,
       }));
       args.removePendingJob(jobId);
@@ -260,7 +262,6 @@ const createOrRunManagerStartComparisonV2 = async (args: RunStartComparisonV2Arg
         currentVersion: args.currentVersion,
         getToastsEnabled: args.getToastsEnabled,
         runOnJobUpdate: args.runOnJobUpdate,
-        iModelsClient: args.iModelsClient,
       });
       return { startedComparison: true };
     }
@@ -290,7 +291,7 @@ const createOrRunManagerStartComparisonV2 = async (args: RunStartComparisonV2Arg
   }
 };
 
-type handleJobErrorArgs = Omit<RunStartComparisonV2Args, "getDialogOpen" | "getToastsEnabled" | "runOnJobUpdate" | "iModelsClient"> & {
+type handleJobErrorArgs = Omit<RunStartComparisonV2Args, "getDialogOpen" | "getToastsEnabled" | "runOnJobUpdate"> & {
   comparisonJob: ComparisonJob;
 };
 
@@ -310,7 +311,7 @@ const handleJobError: (args: handleJobErrorArgs) => Promise<ComparisonJob> = asy
       changedElementsClient: args.comparisonJobClient,
       iTwinId: args.iModelConnection?.iTwinId as string,
       iModelId: args.iModelConnection?.iModelId as string,
-      startChangesetId: args.targetVersion.changesetId as string,
+      startChangesetId: args.targetChangesetId,
       endChangesetId: args.currentVersion.changesetId as string,
     }));
     args.removePendingJob(pendingJobId);
@@ -332,7 +333,8 @@ type PollForInProgressJobsArgs = {
   targetVersion?: NamedVersion;
   getToastsEnabled: () => boolean;
   runOnJobUpdate: (comparisonJobUpdateType: ComparisonJobUpdateType, jobAndNamedVersions?: JobAndNamedVersions) => Promise<void>;
-  iModelsClient: IModelsClient;
+  /** @deprecated No longer used. */
+  iModelsClient?: IModelsClient;
   toaster: Toaster;
 };
 
@@ -370,7 +372,6 @@ const pollUntilCurrentRunningJobsCompleteAndToast = async (args: PollForInProgre
           iModelConnection: args.iModelConnection,
           getToastsEnabled: args.getToastsEnabled,
           runOnJobUpdate: args.runOnJobUpdate,
-          iModelsClient: args.iModelsClient,
           toaster: args.toaster,
         });
       } catch (error) {
@@ -401,7 +402,6 @@ type ConditionallyToastCompletionArgs = {
   iModelConnection: IModelConnection;
   getToastsEnabled: () => boolean;
   runOnJobUpdate: (comparisonJobUpdateType: ComparisonJobUpdateType, jobAndNamedVersions?: JobAndNamedVersions) => Promise<void>;
-  iModelsClient: IModelsClient;
   toaster: Toaster;
 };
 const notifyComparisonCompletion = (args: ConditionallyToastCompletionArgs) => {
@@ -417,7 +417,6 @@ const notifyComparisonCompletion = (args: ConditionallyToastCompletionArgs) => {
           currentVersion: args.runningJob.currentNamedVersion,
           getToastsEnabled: args.getToastsEnabled,
           runOnJobUpdate: args.runOnJobUpdate,
-          iModelsClient: args.iModelsClient,
           toaster: args.toaster,
         });
       }
@@ -436,7 +435,7 @@ const pollUpdateCurrentEntriesForModal = async (args: PollForInProgressJobsArgs)
   let entries = args.namedVersionLoaderState!.namedVersions.entries.slice();
   const currentRunningJobsMap = arrayToMap(args.getRunningJobs(), (job: JobAndNamedVersions) => { return createJobId(job.targetNamedVersion, job.currentNamedVersion); });
   if (areJobsInProgress(entries, args.getRunningJobs)) {
-    const idEntryMap = arrayToMap(entries, (entry: VersionState) => { return entry.version.id; });
+    const idEntryMap = arrayToMap(entries, (entry: TargetVersionState) => { return entry.version.id; });
     let updatingEntries = getUpdatingEntries(entries, currentVersionId, currentRunningJobsMap);
     const loopDelayInMilliseconds = 5000;
     while (isDialogOpenAndNotDisposed(args.getDialogOpen, args.getIsDisposed)) {
@@ -450,7 +449,7 @@ const pollUpdateCurrentEntriesForModal = async (args: PollForInProgressJobsArgs)
           currentChangesetId: currentVersionId,
         });
         entry = {
-          version: entry.version,
+          ...entry,
           state: VersionProcessedState.Processed,
           jobStatus: jobStatusAndJobProgress.jobStatus,
           jobProgress: jobStatusAndJobProgress.jobProgress,
@@ -481,7 +480,7 @@ const areJobsInProgress = (entries: VersionState[], getRunningJobs: () => JobAnd
   return entries.find(entry => entry.jobStatus === "Processing" || entry.jobStatus === "Queued") !== undefined || getRunningJobs().length > 0;
 };
 
-const getUpdatingEntries = (entries: VersionState[], currentVersionId: string, currentRunningJobsMap: Map<string, JobAndNamedVersions>) => {
+const getUpdatingEntries = (entries: TargetVersionState[], currentVersionId: string, currentRunningJobsMap: Map<string, JobAndNamedVersions>) => {
   return entries.filter((entry) => {
     if (entry.jobStatus === "Processing" || entry.jobStatus === "Queued")
       return true;

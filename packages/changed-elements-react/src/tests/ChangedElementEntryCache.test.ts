@@ -2,6 +2,7 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
+import { DbOpcode } from "@itwin/core-bentley";
 import { IModelApp, NoRenderApp } from "@itwin/core-frontend";
 import { describe, expect, it, vi } from "vitest";
 
@@ -83,6 +84,23 @@ describe("ChangedElementEntryCache", () => {
       const nodes = (provider as any)._getChangedModelChildrenById("0xm1");
       expect(nodes.map((n: { id: string; }) => n.id)).toEqual(["0x1"]);
       expect(perModel).not.toHaveBeenCalled();
+    } finally {
+      await IModelApp.shutdown();
+    }
+  });
+
+  it("includes changes of descendant entries in a model's change summary", async () => {
+    await NoRenderApp.startup();
+    try {
+      const cache = makeCache([
+        { ...withModel("0x1", "0xm1", ["0x2"]), elementType: ChangeElementType.TopAssembly },
+        { ...withModel("0x2", "0xm1", ["0x3"]), elementType: ChangeElementType.Element, type: 2 },
+        { ...mockChangedElementEntry("0x3", DbOpcode.Delete), modelId: "0xm1", elementType: ChangeElementType.Element },
+      ]);
+      const provider = new ChangesTreeDataProvider({ changedElementsManager: { entryCache: cache } } as never);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const changes = (provider as any)._getModelChangesFromRootEntries();
+      expect(changes.get("0xm1")).toEqual({ hasDeletions: true, hasInserts: false, hasUpdates: true, typeOfChange: 2 });
     } finally {
       await IModelApp.shutdown();
     }

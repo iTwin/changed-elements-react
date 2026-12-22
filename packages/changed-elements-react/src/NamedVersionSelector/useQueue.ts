@@ -2,7 +2,7 @@
 * Copyright (c) Bentley Systems, Incorporated. All rights reserved.
 * See LICENSE.md in the project root for license terms and full copyright notice.
 *--------------------------------------------------------------------------------------------*/
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { isAbortError } from "../utils/utils.js";
 
 interface UseQueueResult<T> {
@@ -18,7 +18,8 @@ export function useQueue<T>(
 ): UseQueueResult<T> {
   const queueRef = useRef(new Set<T>());
   const callbackRef = useRef(callback);
-  useEffect(
+  // Layout effect so the ref is current before children's effects add items in the same commit
+  useLayoutEffect(
     () => { callbackRef.current = callback; },
     [callback],
   );

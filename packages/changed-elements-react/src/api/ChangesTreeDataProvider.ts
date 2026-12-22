@@ -590,34 +590,44 @@ export class ChangesTreeDataProvider implements ITreeDataProvider {
   }
 
   /**
-   * Goes through the root entries and determines the types of changes contained in a model. For filtering purposes
-   * without going to the children entries again during widget.
+   * Goes through the root entries and their descendants to determine the types of changes contained in a model. For
+   * filtering purposes without going to the children entries again during widget.
    */
   private _getModelChangesFromRootEntries(
     filterFunc?: (entry: ChangedElementEntry) => boolean,
   ): Map<string, ModelElementChanges> {
     const rootEntries = this.getRootEntries();
     const results = new Map<string, ModelElementChanges>();
+    const visited = new Set<string>();
+
+    const accumulate = (modelChanges: ModelElementChanges, entry: ChangedElementEntry) => {
+      if (visited.has(entry.id)) {
+        return;
+      }
+      visited.add(entry.id);
+      modelChanges.hasDeletions ||= entry.opcode === DbOpcode.Delete;
+      modelChanges.hasInserts ||= entry.opcode === DbOpcode.Insert;
+      modelChanges.hasUpdates ||= entry.opcode === DbOpcode.Update;
+      modelChanges.typeOfChange |= entry.type;
+      // Children may only list direct children (fast parent loading), so recurse to reach every descendant
+      for (const childId of entry.children ?? []) {
+        const child = this._elements.get(childId);
+        if (child) {
+          accumulate(modelChanges, child);
+        }
+      }
+    };
 
     // Accumulate what type of changes a model node has so that we know how to filter the nodes without inspecting the children
     rootEntries.forEach((entry: ChangedElementEntry) => {
       if (entry.modelId && (filterFunc === undefined || filterFunc(entry))) {
         if (Id64.isValid(entry.modelId)) {
-          const existing = results.get(entry.modelId);
-          if (existing === undefined) {
-            const modelChanges: ModelElementChanges = {
-              hasDeletions: entry.opcode === DbOpcode.Delete,
-              hasInserts: entry.opcode === DbOpcode.Insert,
-              hasUpdates: entry.opcode === DbOpcode.Update,
-              typeOfChange: entry.type,
-            };
+          let modelChanges = results.get(entry.modelId);
+          if (modelChanges === undefined) {
+            modelChanges = { hasDeletions: false, hasInserts: false, hasUpdates: false, typeOfChange: 0 };
             results.set(entry.modelId, modelChanges);
-          } else {
-            existing.hasDeletions = existing.hasDeletions || entry.opcode === DbOpcode.Delete;
-            existing.hasInserts = existing.hasInserts || entry.opcode === DbOpcode.Insert;
-            existing.hasUpdates = existing.hasUpdates || entry.opcode === DbOpcode.Update;
-            existing.typeOfChange |= entry.type;
           }
+          accumulate(modelChanges, entry);
         }
       }
     });

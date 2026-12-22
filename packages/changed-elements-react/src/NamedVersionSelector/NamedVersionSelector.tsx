@@ -63,7 +63,8 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
 
   const { iModel, emptyState, manageVersions, feedbackUrl } = props;
   const [selectedRunningChangesetIndex, setSelectedRunningChangesetIndex] = useState<number | undefined>(undefined);
-  const [targetVersion, setTargetVersion] = useState<NamedVersion>();
+  // Restore from the manager so the header survives remounts (e.g. returning from property comparison)
+  const [targetVersion, setTargetVersion] = useState<NamedVersion | undefined>(manager.targetVersion);
   const [isComparing, setIsComparing] = useState(manager.isComparing);
   const [isComparisonStarted, setIsComparisonStarted] = useState(manager.isComparisonReady);
   const [disableStartComparison, setDisableStartComparison] = useState(false);
@@ -90,7 +91,7 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
     [manager],
   );
 
-  const { iModelsClient, comparisonJobClient } = useVersionCompare();
+  const { comparisonJobClient } = useVersionCompare();
   if (!comparisonJobClient) {
     throw new Error("V2 Client is not initialized in given context.");
   }
@@ -115,6 +116,10 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
     iModelId,
     currentChangesetId,
   });
+
+  // The list only resolves the real current named version while paging, which doesn't happen during a
+  // comparison, so after a remount prefer the version the manager is comparing against
+  const activeCurrentVersion = (isComparing && manager.currentVersion) || currentNamedVersion;
 
   const widgetRef = useRef<ChangedElementsWidget>(null);
 
@@ -143,7 +148,6 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
       targetVersion: targetVersion.namedVersion,
       currentVersion: currentNamedVersion,
       getToastsEnabled: () => true,
-      iModelsClient,
     });
     if (!started) {
       setDisableStartComparison(false);
@@ -189,8 +193,8 @@ export function NamedVersionSelectorWidget(props: Readonly<NamedVersionSelectorW
 
       </Widget.Header>
       {
-        currentNamedVersion &&
-        <ActiveVersionsBox current={currentNamedVersion} selected={targetVersion}></ActiveVersionsBox>
+        activeCurrentVersion &&
+        <ActiveVersionsBox current={activeCurrentVersion} selected={targetVersion}></ActiveVersionsBox>
       }
 
       {
