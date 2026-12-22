@@ -472,12 +472,11 @@ export class VersionCompareManager {
         IModelApp.localization.getLocalizedString("VersionCompare:versionCompare.msg_openingTarget"),
       );
 
-      // Open the target version IModel
-      const changesetId = targetVersion.changesetId;
+      // Open the target version IModel; named versions created on the iModel baseline have no changeset Id
       this._targetIModel = await CheckpointConnection.openRemote(
         this._currentIModel.iTwinId,
         this._currentIModel.iModelId,
-        IModelVersion.asOfChangeSet(changesetId!),
+        targetVersion.changesetId ? IModelVersion.asOfChangeSet(targetVersion.changesetId) : IModelVersion.first(),
       );
       const processorResults = await changesetProcessor(
         { id: targetVersion.changesetId ?? "", index: targetVersion.changesetIndex ?? 0 },
@@ -485,9 +484,6 @@ export class VersionCompareManager {
           id: currentVersion.changesetId ?? "", index: currentVersion.changesetIndex ?? 0,
         }, currentIModel);
       const changedElements = [transformToAPIChangedElements(processorResults.changedInstances)];
-      if (!targetVersion.changesetId) {
-        throw new Error("Cannot compare to a version if it doesn't contain a changeset Id");
-      }
 
       // Initialize ChangedECInstance cache for correlating entries
       this.changedECInstanceCache.initialize(processorResults.changedInstances);
@@ -600,10 +596,6 @@ export class VersionCompareManager {
     this._currentIModel = currentIModel;
     let success = true;
     try {
-      if (!targetVersion.changesetId) {
-        throw new Error("Cannot compare to a version if it doesn't contain a changeset Id");
-      }
-
       // Setup visualization handler
       this._initializeVisualizationHandler();
       // Raise event that comparison is starting
@@ -619,12 +611,11 @@ export class VersionCompareManager {
       this.currentVersion = currentVersion;
       this.targetVersion = targetVersion;
 
-      // Open the target version IModel
-      const changesetId = targetVersion.changesetId;
+      // Open the target version IModel; named versions created on the iModel baseline have no changeset Id
       this._targetIModel = await CheckpointConnection.openRemote(
         this._currentIModel.iTwinId,
         this._currentIModel.iModelId,
-        IModelVersion.asOfChangeSet(changesetId),
+        targetVersion.changesetId ? IModelVersion.asOfChangeSet(targetVersion.changesetId) : IModelVersion.first(),
       );
 
       this.progressCoordinator.updateProgress(VersionCompareProgressStage.OpenTargetImodel, 100);
