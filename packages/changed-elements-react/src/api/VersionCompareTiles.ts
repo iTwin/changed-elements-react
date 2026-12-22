@@ -21,6 +21,12 @@ interface PerModelCategoryVisibilityProps {
   visible: boolean;
 }
 
+/** Model and category ids to add to (or remove from) a view's selectors. */
+interface ModelAndCategoryIds {
+  models: string[];
+  categories: string[];
+}
+
 const unchangedAppearance = FeatureAppearance.fromJSON({
   rgb: new RgbColor(80, 80, 80),
   transparency: 0.5,
@@ -129,6 +135,8 @@ export class Provider
   /** The display style settings whose subcategory overrides are being forwarded to the linked reference. */
   private _watchedStyle: DisplayStyleSettings | undefined;
   private _stopWatchingStyle: (() => void) | undefined;
+  /** Target-only models/categories that linking added to a view's selectors, removed again on unlink. */
+  private _addedToView: (ModelAndCategoryIds & { view: SpatialViewState; }) | undefined;
   private readonly _linkedRefOverrides: IModelDisplayReferenceFeatureOverrideProvider = {
     addFeatureOverrides: (overrides) => { this.initOverrides(overrides); },
   };
@@ -185,9 +193,11 @@ export class Provider
     elems: ChangedElementEntry[],
     options?: VersionDisplayOptions,
     private readonly _targetModels?: Set<string>,
-    private readonly _targetCategories?: Set<string>,
+    targetCategories?: Set<string>,
     hiddenElems?: ChangedElementEntry[],
     private _colorOverrideProvider?: (visibleEntries: ChangedElementEntry[], hiddenEntries: ChangedElementEntry[], overrides: FeatureSymbology.Overrides) => void,
+    /** Models/categories that only exist in the target iModel. With linked iModels, they are added to the view so they can be toggled. */
+    private readonly _targetOnlyIds?: ModelAndCategoryIds,
   ) {
     this.iModel = iModel;
     this.visibleChangedElems = elems;
@@ -199,7 +209,7 @@ export class Provider
       if (options?.wantLinkedIModels) {
         this.linkTargetIModel();
       } else {
-        this._trees = new Trees(this, _targetModels, _targetCategories);
+        this._trees = new Trees(this, _targetModels, targetCategories);
       }
     } else {
       const viewState = vp.view.clone(iModel) as ViewState2d;
@@ -334,13 +344,13 @@ export class Provider
       return;
     }
 
-    // Add the target models/categories to the primary selectors so toggling them in the view also toggles them in the link
-    if (this._targetModels) {
-      view.modelSelector.addModels(this._targetModels);
-    }
-    if (this._targetCategories) {
-      view.categorySelector.addCategories(this._targetCategories);
-    }
+    // Add target-only ids so toggling them toggles the link; nothing in the current iModel uses them, so it shows no change.
+    // Redone on every link since a newly applied view lacks them; shared ids keep the view's visibility.
+    const models = (this._targetOnlyIds?.models ?? []).filter((id) => !view.modelSelector.has(id));
+    const categories = (this._targetOnlyIds?.categories ?? []).filter((id) => !view.categorySelector.has(id));
+    view.modelSelector.addModels(models);
+    view.categorySelector.addCategories(categories);
+    this._addedToView = { view, models, categories };
 
     this._linkedRef = view.iModelRefs.link({
       iModel: this.iModel,
@@ -358,6 +368,13 @@ export class Provider
     this._watchedStyle = undefined;
     this._linkedRef?.parent.unlink(this._linkedRef);
     this._linkedRef = undefined;
+
+    if (this._addedToView) {
+      const { view, models, categories } = this._addedToView;
+      view.modelSelector.dropModels(models);
+      view.categorySelector.dropCategories(categories);
+      this._addedToView = undefined;
+    }
   }
 
   private getViewedTargetModels(view: SpatialViewState): string[] {
@@ -447,12 +464,14 @@ export class Provider
         throw new Error("Cannot create provider: Missing models category cache data");
       }
 
-      // Show deleted categories in viewport
-      vp.primaryIModelRef.changeCategoryDisplay({
-        categories: data.deletedCategories,
-        display: true,
-        enableAllSubCategories: true,
-      });
+      // Show deleted categories in viewport. With linked iModels, linking adds them instead and removes them on dispose.
+      if (!options?.wantLinkedIModels) {
+        vp.primaryIModelRef.changeCategoryDisplay({
+          categories: data.deletedCategories,
+          display: true,
+          enableAllSubCategories: true,
+        });
+      }
 
       return new Provider(
         vp,
@@ -463,6 +482,7 @@ export class Provider
         data.categories,
         undefined,
         options?.colorOverrideProvider,
+        { models: [...data.deletedModels], categories: [...data.deletedCategories] },
       );
     } catch (ex) {
       let error = "Unknown Error";

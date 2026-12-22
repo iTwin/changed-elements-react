@@ -35,6 +35,28 @@ const getElementModelsByIds = async (
 };
 
 /**
+ * Returns the given models that don't exist in the connection, e.g. target models that were deleted in the current version
+ * @param connection IModel to look the models up in
+ * @param modelIds Model Ids
+ */
+const getMissingModels = async (connection: IModelConnection, modelIds: Set<string>): Promise<Set<string>> => {
+  const missing = new Set(modelIds);
+  if (missing.size === 0) {
+    return missing;
+  }
+
+  const ecsql = "SELECT ECInstanceId as id FROM BisCore.Model WHERE InVirtualSet(?, ECInstanceId)";
+  const binder = new QueryBinder();
+  binder.bindIdSet(1, [...modelIds]);
+  for await (const row of connection.createQueryReader(ecsql, binder, {
+    rowFormat: QueryRowFormat.UseECSqlPropertyNames,
+  })) {
+    missing.delete(row.id);
+  }
+  return missing;
+};
+
+/**
  * Queries for the model Ids of the deleted elements passed
  * @param targetConnection Target IModel where deleted elements exist
  * @param deletedElementIds Deleted Element Ids
@@ -88,6 +110,8 @@ const getCategorySets = async (
 
 export interface ModelsCategoryData {
   deletedElementsModels: Set<string>;
+  /** Models of changed elements that only exist in the target iModel. */
+  deletedModels: Set<string>;
   categories: Set<string>;
   deletedCategories: Set<string>;
   updatedElementsModels: Set<string>;
@@ -164,6 +188,10 @@ export class ModelsCategoryCache {
         targetIModel,
         updatedElementIds,
       );
+      const deletedModels = await getMissingModels(
+        currentIModel,
+        new Set([...deletedElementsModels, ...updatedElementsModels]),
+      );
       // Load the models so that visualization can occur
       await targetIModel.models.load(deletedElementsModels);
       await targetIModel.models.load(updatedElementsModels);
@@ -175,6 +203,7 @@ export class ModelsCategoryCache {
       // Store it in cache
       this._cache = {
         deletedElementsModels,
+        deletedModels,
         updatedElementsModels,
         categories: categoryInfo.allCategories,
         deletedCategories: categoryInfo.deletedCategories,

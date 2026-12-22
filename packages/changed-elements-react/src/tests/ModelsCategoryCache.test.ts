@@ -10,6 +10,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { ModelsCategoryCache } from "../api/ModelsCategoryCache.js";
 import { mockChangedElementEntries } from "./TestUtilities.js";
 
+// Appended to queried ids to tell mocked model ids apart from element ids; a hex digit so they remain valid Id64s
+const MOCK_SUFFIX = "f";
+
 const queryMockGenerator = (bindingPostfix = "") => {
   const func = async function* (
     _ecsql: string,
@@ -33,6 +36,7 @@ const queryMockGenerator = (bindingPostfix = "") => {
       yield {
         catId: value + bindingPostfix,
         model: value + bindingPostfix,
+        id: value,
       };
     }
   };
@@ -47,8 +51,8 @@ describe("Models Category Cache Tests", () => {
         create: () => {
           const load = vi.fn();
           return {
-            createQueryReader: queryMockGenerator("_mocked"),
-            query: queryMockGenerator("_mocked"),
+            createQueryReader: queryMockGenerator(MOCK_SUFFIX),
+            query: queryMockGenerator(MOCK_SUFFIX),
             models: { load },
             changeset: { id: "unknown" },
           };
@@ -148,8 +152,27 @@ describe("Models Category Cache Tests", () => {
     await ModelsCategoryCache.load(currentIModel, targetIModel, entries);
 
     const data = ModelsCategoryCache.getModelsCategoryData();
-    expect(data?.updatedElementsModels).toEqual(new Set(entries.map((e) => `${e.id}_mocked`)));
+    expect(data?.updatedElementsModels).toEqual(new Set(entries.map((e) => `${e.id}${MOCK_SUFFIX}`)));
     const modelQueries = querySpy.mock.calls.filter(([ecsql]) => ecsql.includes("SELECT DISTINCT Model"));
     expect(modelQueries).toHaveLength(1);
+  });
+
+  it("Should report the changed elements' models that don't exist in the current iModel as deleted models", async () => {
+    const currentIModel = BlankConnection.create({ name: "", location: Cartographic.createZero(), extents: [] });
+    (currentIModel.changeset.id as unknown as string) = "changesetF";
+    const targetIModel = BlankConnection.create({ name: "", location: Cartographic.createZero(), extents: [] });
+    (targetIModel.changeset.id as unknown as string) = "changesetG";
+    const entries = mockChangedElementEntries(3);
+    // The target-side models are "<elementId>f"; only the first one still exists in the current iModel
+    const existing = `${entries[0].id}${MOCK_SUFFIX}`;
+    const defaultQuery = currentIModel.createQueryReader;
+    currentIModel.createQueryReader = ((ecsql: string, ...args: never[]) => ecsql.includes("FROM BisCore.Model")
+      ? (async function* () { yield { id: existing }; })()
+      : defaultQuery(ecsql, ...args)) as never;
+
+    await ModelsCategoryCache.load(currentIModel, targetIModel, entries);
+
+    const data = ModelsCategoryCache.getModelsCategoryData();
+    expect(data?.deletedModels).toEqual(new Set(entries.slice(1).map((e) => `${e.id}${MOCK_SUFFIX}`)));
   });
 });

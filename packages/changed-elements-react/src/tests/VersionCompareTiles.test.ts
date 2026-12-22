@@ -27,6 +27,21 @@ describe("VersionCompareTiles Provider", () => {
     mockChangedElementEntry("0x3", DbOpcode.Delete),
   ];
 
+  const makeSelectors = (models: Set<string>, categories: Set<string>) => ({
+    modelSelector: {
+      models,
+      has: (id: string) => models.has(id),
+      addModels: (ids: string[]) => ids.forEach((id) => models.add(id)),
+      dropModels: (ids: string[]) => ids.forEach((id) => models.delete(id)),
+    },
+    categorySelector: {
+      categories,
+      has: (id: string) => categories.has(id),
+      addCategories: (ids: string[]) => ids.forEach((id) => categories.add(id)),
+      dropCategories: (ids: string[]) => ids.forEach((id) => categories.delete(id)),
+    },
+  });
+
   const makeProvider = () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const provider: any = new Provider(fakeViewport as never, {} as never, entries, {
@@ -119,7 +134,7 @@ describe("VersionCompareTiles Provider", () => {
   });
 
   it("links the target iModel to spatial views and mirrors the primary model/category visibility", () => {
-    const viewedModels = new Set(["0xm1"]);
+    const viewedModels = new Set(["0xm1", "0xm2"]);
     const viewedCategories = new Set(["0xc1"]);
     type PerModelEntry = { modelId: string; categoryId: string; visible: boolean; };
     const primaryPerModel: PerModelEntry[] = [{ modelId: "0xm2", categoryId: "0xc1", visible: false }];
@@ -152,15 +167,7 @@ describe("VersionCompareTiles Provider", () => {
     const view = {
       is3d: () => true,
       isSpatialView: () => true,
-      modelSelector: {
-        models: viewedModels,
-        has: (id: string) => viewedModels.has(id),
-        addModels: (ids: Set<string>) => ids.forEach((id) => viewedModels.add(id)),
-      },
-      categorySelector: {
-        categories: viewedCategories,
-        addCategories: (ids: Set<string>) => ids.forEach((id) => viewedCategories.add(id)),
-      },
+      ...makeSelectors(viewedModels, viewedCategories),
       iModelRefs: { link },
       displayStyle: style,
     };
@@ -176,10 +183,17 @@ describe("VersionCompareTiles Provider", () => {
     const target = { id: "target" };
 
     const options = { hideUnchanged: false, hideRemoved: false, hideModified: false, wantLinkedIModels: true };
-    const provider = new Provider(vp as never, target as never, entries, options, new Set(["0xm2", "0xm3"]), new Set(["0xc2"]));
+    // 0xm2/0xc1 exist in both versions and are shown, 0xm4/0xc5 exist in both and are hidden, 0xm3/0xc2 are target-only
+    const provider = new Provider(
+      vp as never, target as never, entries, options, new Set(["0xm2", "0xm3", "0xm4"]), new Set(["0xc1", "0xc2", "0xc5"]),
+      undefined, undefined, { models: ["0xm3"], categories: ["0xc2"] },
+    );
 
     expect(link).toHaveBeenCalledOnce();
     expect(link.mock.calls[0][0]).toMatchObject({ iModel: target });
+    // Only the target-only ids are added to the view: hidden shared models/categories stay hidden in both versions
+    expect([...viewedModels]).toEqual(["0xm1", "0xm2", "0xm3"]);
+    expect([...viewedCategories]).toEqual(["0xc1", "0xc2"]);
     expect([...linkedRef.viewedModels]).toEqual(["0xm2", "0xm3"]);
     expect([...linkedRef.viewedCategories]).toEqual(["0xc1", "0xc2"]);
     expect(linkedRef.featureOverrideProviders.size).toBe(1);
@@ -225,6 +239,66 @@ describe("VersionCompareTiles Provider", () => {
     expect(linkedRef.parent.unlink).toHaveBeenCalledWith(linkedRef);
     style.settings.subCategoryOverrides.set("0xs5", hidden);
     expect(linkedSubCategories.has("0xs5")).toBe(false);
+  });
+
+  it("re-adds only target-only ids when the view changes and removes them on dispose", () => {
+    const makeView = (models: string[], categories: string[]) => {
+      const viewedModels = new Set(models);
+      const viewedCategories = new Set(categories);
+      const iModelRefs = {
+        link: vi.fn((args: { viewedModels: Iterable<string>; viewedCategories: Iterable<string>; }) => ({
+          viewedModels: new Set(args.viewedModels),
+          viewedCategories: new Set(args.viewedCategories),
+          perModelCategoryVisibility: [],
+          subCategoryOverrides: new ObservableMap(),
+          featureOverrideProviders: new Set(),
+          invalidateSymbologyOverrides: vi.fn(),
+          parent: iModelRefs,
+        })),
+        unlink: vi.fn(),
+      };
+      return {
+        viewedModels,
+        viewedCategories,
+        is3d: () => true,
+        isSpatialView: () => true,
+        ...makeSelectors(viewedModels, viewedCategories),
+        iModelRefs,
+        displayStyle: { settings: new DisplayStyleSettings({}) },
+      };
+    };
+    let onChanged: (vp: unknown, flags: object) => void = () => { };
+    const vp = {
+      ...fakeViewport,
+      view: makeView(["0xm2"], ["0xc1"]),
+      onViewportChanged: { addListener: (fn: typeof onChanged) => { onChanged = fn; return () => { }; } },
+      primaryIModelRef: { perModelCategoryVisibility: [] },
+      dropFeatureOverrideProvider() { },
+      dropTiledGraphicsProvider() { },
+    };
+    const options = { hideUnchanged: false, hideRemoved: false, hideModified: false, wantLinkedIModels: true };
+    const provider = new Provider(
+      vp as never, {} as never, entries, options, new Set(["0xm2", "0xm3"]), new Set(["0xc1", "0xc2"]),
+      undefined, undefined, { models: ["0xm3"], categories: ["0xc2"] },
+    );
+    const firstView = vp.view;
+    expect([...firstView.viewedModels]).toEqual(["0xm2", "0xm3"]);
+
+    // Applying a saved view that hides the shared model: it stays hidden, and the target-only ids move to the new view
+    vp.view = makeView(["0xm1"], ["0xc1"]);
+    onChanged(vp, { viewState: true });
+    expect(firstView.iModelRefs.unlink).toHaveBeenCalledOnce();
+    expect([...firstView.viewedModels]).toEqual(["0xm2"]);
+    expect([...firstView.viewedCategories]).toEqual(["0xc1"]);
+    expect([...vp.view.viewedModels]).toEqual(["0xm1", "0xm3"]);
+    expect([...vp.view.viewedCategories]).toEqual(["0xc1", "0xc2"]);
+    const linkedRef = vp.view.iModelRefs.link.mock.results[0].value;
+    expect([...linkedRef.viewedModels]).toEqual(["0xm3"]);
+
+    provider.dispose();
+    expect(vp.view.iModelRefs.unlink).toHaveBeenCalledWith(linkedRef);
+    expect([...vp.view.viewedModels]).toEqual(["0xm1"]);
+    expect([...vp.view.viewedCategories]).toEqual(["0xc1"]);
   });
 
   it("snapshots visibleChangedElems on assignment so later edits to the source array have no effect", () => {
